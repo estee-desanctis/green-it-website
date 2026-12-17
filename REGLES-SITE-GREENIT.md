@@ -1,0 +1,141 @@
+# Règles du site greenit.eco (refonte)
+
+Ce document est la référence pour toute nouvelle page, modification ou relecture du site de l'association GreenIT. Il résume les décisions prises pendant la refonte ; il n'est pas à rediscuter à chaque demande.
+
+## 1. Contexte
+
+- Site de l'**association GreenIT** (greenit.eco). Interlocutrice : Estée Desanctis, vice-secrétaire. Les échanges se font en français.
+- Ancien site : WordPress, hébergé chez Infomaniak.
+- Nouveau site : site statique, dans le dépôt GitHub `estee-desanctis/green-it-website`. Aperçu sur https://estee-desanctis.github.io/green-it-website/
+- Charte Figma : fichier `1C5U0fNMih7ljb9Uaviold`. On y trouve les composants Logo, Header (Desktop, Compact fermé et ouvert), Footer (Desktop, Mobile), Pill, Nav item et Submenu, ainsi que les variables de couleur.
+- Trois exigences ne se négocient pas : **respect de la charte GreenIT**, **accessibilité RGAA / WCAG 2.2 AA**, **écoconception** (le site d'une association Green IT doit être exemplaire).
+
+## 2. Pages refaites
+
+| Page | Fichier |
+|---|---|
+| Accueil | `index.html` |
+| Qui sommes-nous ? | `qui-sommes-nous.html` |
+| Les groupes de travail | `les-groupes-de-travail.html` |
+| Manifeste de l'association | `manifeste-de-lassociation.html` |
+| Nos membres | `nos-membres.html` |
+| Nos outils et référentiels | `nos-outils-et-referentiels.html` |
+| Nos études et essais | `nos-etudes-et-essais.html` |
+| Ressources complémentaires | `ressources-complementaires.html` |
+| Foire aux questions | `foire-aux-questions.html` |
+| Actualités (liste, pas les articles) | `actualites.html` |
+| Contact | `contact.html` |
+
+Les pages suivantes renvoient encore vers greenit.eco : chaque article, le détail de chaque étude, « Nous rejoindre », les mentions légales, le registre des donations, la déclaration environnementale et le plan du site.
+
+## 3. Fonctionnement technique
+
+- **Générateur** : `build.py`, en Python, sans aucune dépendance. Il lit `src/pages/*.html` et `src/partials/header.html` / `footer.html`, puis écrit les pages `.html` à la racine et le fichier `css/site.css`.
+- **Première ligne de chaque page source** : `<!--PAGE section=… page=… out=…-->`. Les sections possibles sont `asso`, `ressources`, `actus` et `contact`.
+- **Repères dans les sources** :
+  - `{{href:clé}}` : lien vers une page du site.
+  - `{{page:clé}}` : ajoute `aria-current="page"` sur le lien de la page courante.
+  - `{{cur:section}}` : marque la section active du menu.
+  - `<!--SPRITE-->`, `<!--HEADER-->` et `<!--FOOTER-->` : emplacements des icônes, de l'en-tête et du pied de page.
+- **Icônes** : `assets/icons/sprite.svg` contient des symboles `i-…`, issus de Material Symbols Outlined, et `logo-…`. Une page n'embarque que les icônes qu'elle utilise. On les appelle avec `<svg aria-hidden="true"><use href="#i-nom"/></svg>`.
+- **Fichiers générés** : on ne les modifie jamais à la main. On édite `src/` ou `css/tokens.css` / `css/components.css`, on lance `python3 build.py`, puis on committe le tout.
+- **`.htaccess`** : il gère la compression et le cache pour Apache (Infomaniak).
+- **Mise en ligne prévue** :
+  1. GitHub Pages pour l'aperçu.
+  2. Un sous-domaine de test chez Infomaniak, alimenté par une GitHub Action en FTP. Les identifiants vont dans les Secrets GitHub, jamais dans le code.
+  3. La bascule de greenit.eco, seulement quand les articles et les redirections des anciennes adresses (`/page/` vers `page.html`) seront prêts.
+
+## 4. Charte et design
+
+### Couleurs : chacune a un rôle
+
+| Rôle | Valeur | Usage |
+|---|---|---|
+| Secondaire | Noir `#000` | Texte, titres, bouton noir, contour des boutons secondaires. Le noir évite un site entièrement vert. |
+| Action | Vert `#00812F` | Actions principales seulement, au plus un bouton vert par bloc. |
+| Texte et icônes verts | `#006A28` | Icônes, sigles, petites mentions vertes sur fond blanc. |
+| Marque | `#009839` | Logo et fonds sombres uniquement. **Jamais en texte sur fond blanc** (contraste de 3,78:1, insuffisant). |
+| Fonds clairs | `#D9F0E1` / `#F2FAF5` | Étiquettes, bandeaux, vignettes, bloc d'aide (un par page). |
+| En-tête et pied de page | fond `#292929`, accent `#14B852`, filet `#009839` | Repris du site actuel. |
+
+Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les valeurs sont dans `css/tokens.css`, rangées en Root puis Alias Material 3.
+
+### Typographie
+
+- Une seule police, **Red Hat Display**, en fichier variable WOFF2 de 23 Ko (sous-ensemble latin, graisses 400 à 900).
+- Graisses utilisées : 400 pour le texte, 600 et 700 ponctuellement, 900 pour les titres.
+- Un seul H1 par page. Le titre de page est très grand et serré. Il ne doit jamais couper un mot sur ordinateur : `overflow-wrap:anywhere` ne sert que de filet de sécurité sur petit écran.
+
+### Style voulu par l'association
+
+- **Doux et sobre**, sans aspect « généré par une IA ».
+- **Pas de lignes noires épaisses** au-dessus des titres ou des listes. Les séparateurs sont fins et gris clair.
+- **Pas de barre de sous-navigation** en haut de page.
+- Pas de dégradés, d'ombres portées ou de cartes arrondies identiques.
+- Pas de petits titres en capitales au-dessus des titres, pas de « → » ajoutée aux liens.
+- Boutons : rayon de 8 px, hauteur de 48 px. Trois variantes : vert (action principale), noir (action d'association), contour (action secondaire).
+- **Étapes et numérotation** seulement si le contenu est vraiment un parcours. Sinon, une colonne de gauche qui reste visible au défilement, avec titre et description, et le contenu à droite.
+- Les **référentiels** sont rangés en 3 familles : Sites et applications ; Système d'information et logiciels métier ; Contenus et usages.
+- La liste des **actualités** n'a pas de ligne au-dessus du premier article, seulement des séparateurs fins entre les articles.
+- Les **études** sont présentées avec une vignette de couverture (WebP, 240 px de large) posée sur un fond `#D9F0E1`. Une étude sans couverture prend une icône verte sur ce même fond.
+- En-tête et pied de page **identiques au site actuel**, avec le vrai logo GreenIT. Sous 1100 px, le menu passe en bouton « Menu », avec environ 0,6 Ko de JavaScript ; sans JavaScript, le menu reste affiché.
+
+## 5. Contenus validés
+
+- On écrit « **collectif Green IT** » pour la période d'avant l'association.
+- **Qui sommes-nous**
+  - Le CA est présenté en deux lignes, sans intitulés « Bureau » ni « Suppléants ».
+  - 1re ligne : Renaud Heluin (Président), Auban (Trésorier), Sylvain Chery (Secrétaire).
+  - 2e ligne : Raphaël Lemaire (Vice-trésorier), Estée Desanctis (Vice-secrétaire), Xavier Prize (Membre du CA), Frédéric Bordage (Fondateur du collectif, et membre du CA).
+  - Photos réelles en WebP de 192 px. Chaque personne a un lien « LinkedIn » sous son bloc.
+  - Une miniature de la carte des membres renvoie vers « Nos membres ».
+- **Nos outils**
+  - EcoIndexApp est présentée dans une fiche.
+  - Le calculateur IA évalue « les usages de l'intelligence artificielle générative de votre organisation ».
+  - On parle du « groupe de travail Conception Numérique Responsable (CNUMR) » et des « référentiels de bonnes pratiques ».
+  - Le référentiel s'appelle **RIAG** (et non RIA).
+- **Point ouvert** : le nombre de groupes de travail n'est pas cohérent sur l'ancien site (6 listés, 7 annoncés sur la page GT, 8 sur « Qui sommes-nous »). Il faut le faire confirmer avant de l'afficher.
+
+## 6. Accessibilité : contrôles à refaire après chaque modification
+
+- **axe-core** (WCAG 2.0, 2.1 et 2.2 AA, plus les bonnes pratiques) sans aucune violation, à 375, 768, 1024 et 1440 px, avec les blocs dépliables ouverts.
+- Aucun **défilement horizontal**, y compris à 320 px et avec l'espacement de texte du critère 1.4.12.
+- **Navigation au clavier** : contour de focus visible (au moins 2 px) sur chaque lien, bouton et `summary`. Lien d'évitement « Aller au contenu principal ».
+- **Liens** : leur texte dit où ils mènent. Si plusieurs liens se ressemblent, on précise avec `<span class="sr">` (par exemple « Lire l'étude : titre »). Les blocs entièrement cliquables n'ont qu'un seul lien dans le code.
+- **Images** : un `alt` explicite si l'image apporte une information, `alt=""` si elle est décorative (les vignettes d'étude, par exemple, puisque le titre est à côté). Toujours `width` et `height`.
+- **Structure** : `lang="fr"`, fil d'Ariane, `aria-current="page"` sur le lien de la page courante, titres hiérarchisés sans saut de niveau.
+- Les zones cliquables font au moins 24 × 24 px, sauf les liens dans le texte.
+
+## 7. Écoconception : objectifs
+
+- **EcoIndex A sur chaque page** (82 à 90 aujourd'hui) et moins de 100 Ko transférés par page.
+- **Aucune ressource tierce** : pas de Google Fonts, pas de traceurs, pas de vidéos ni de cartes intégrées (on met un lien).
+- **Peu de requêtes** : 1 fichier CSS, 1 police, des icônes intégrées à la page.
+- **Images** :
+  - format WebP, redimensionnées à la taille affichée, idéalement moins de 10 Ko pour une vignette ;
+  - `loading="lazy"` et `decoding="async"` sous la ligne de flottaison ;
+  - les images placées dans un bloc fermé (FAQ) ne se chargent qu'à l'ouverture.
+- **SVG** : on optimise avec svgo avant d'ajouter au sprite (`floatPrecision 0` pour une grille de 960 unités).
+- **JavaScript** : seulement s'il est indispensable, et le site doit fonctionner sans.
+- **Pages légères** : on garde peu d'éléments par page et on ne multiplie pas les conteneurs inutiles.
+
+## 8. Articles et blog : recommandation
+
+- **Recommandé** : un éditeur en ligne branché sur Git, Sveltia CMS ou Decap CMS, accessible sur `/admin`. On remplit un formulaire, les articles sont enregistrés en Markdown dans le dépôt, et une GitHub Action reconstruit le site puis le déploie. Pas de base de données ni de serveur PHP.
+  - Contrepartie : chaque rédacteur a besoin d'un compte GitHub, et il faut adapter `build.py` (ou passer à Eleventy).
+- **Solution de repli** : garder WordPress uniquement pour `/actualites`, avec un thème très léger reprenant ce style.
+- **Modèle de chaque article** :
+  - un titre de moins de 70 caractères et un chapô de 2 lignes ;
+  - une catégorie parmi Évènement, Étude (GT Étude), Outil et Prise de parole ;
+  - une image facultative de moins de 100 Ko, avec texte alternatif obligatoire ;
+  - des intertitres ;
+  - des liens explicites ;
+  - les sources en fin d'article ;
+  - pas de vidéo intégrée.
+
+## 9. Méthode de travail attendue
+
+- On travaille dans `src/` et `css/`, on reconstruit, puis on vérifie : captures desktop et mobile, axe, clavier, poids de la page.
+- Pour récupérer du contenu ou des images de greenit.eco, on passe par un navigateur. Pour les images, on reprend de préférence l'image de partage (`og:image`) de la page concernée.
+- On livre un zip du dépôt, ou on pousse sur GitHub seulement si on le demande.
+- On réutilise les composants existants avant d'en créer de nouveaux : `btn`, `tag`, `step`, `fiche`, `reflist`, `study`, `news`, `faq`, `team` / `person`, `help`, `notice`.
