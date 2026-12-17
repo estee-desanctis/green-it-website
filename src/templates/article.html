@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} – Asso. GreenIT</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#292929">
+<meta name="robots" content="noai, noimageai">
+<link rel="preload" href="{{root}}assets/fonts/red-hat-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}css/site.css">
+</head>
+<body>
+<!--SPRITE-->
+<a class="skip" href="#main">Aller au contenu principal</a>
+
+<!--HEADER-->
+
+<main id="main">
+  <article class="wrap article">
+    <nav aria-label="Fil d'Ariane">
+      <ol class="bc"><li><a href="{{href:accueil}}">Accueil</a></li><li><a href="{{href:actus}}">Actualités</a></li><li aria-current="page">{{title}}</li></ol>
+    </nav>
+    <header class="article__hd">
+      <p class="news__meta"><time datetime="{{date_iso}}">{{date}}</time><span class="tag">{{category}}</span></p>
+      <h1>{{title}}</h1>
+      <p class="article__lead">{{summary}}</p>
+    </header>
+    {{image}}
+    <div class="prose article__body">
+{{body}}
+    </div>
+    {{sources}}
+    <p class="article__back"><a class="btn btn--outline" href="{{href:actus}}">Toutes les actualités</a></p>
+  </article>
+  <section class="step" aria-labelledby="t-related">
+    <div class="wrap step__grid">
+      <header class="step__hd">
+        <h2 id="t-related">À lire aussi</h2>
+      </header>
+      <div>
+        {{related}}
+      </div>
+    </div>
+  </section>
+</main>
+
+<!--FOOTER-->
+</body>
+</html>

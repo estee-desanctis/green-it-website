@@ -1,0 +1,64 @@
+# Reconstruit et publie le site à chaque modification de la branche main
+# (articles enregistrés depuis /admin compris).
+# Réglage GitHub requis une fois : Settings > Pages > Source : « GitHub Actions ».
+name: Publier le site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Générer les pages
+        run: |
+          pip install pyyaml
+          python build.py
+      - name: Rassembler les fichiers publiés
+        run: |
+          mkdir _site
+          cp -r *.html actualites assets admin .htaccess _site/
+          mkdir _site/css && cp css/site.css _site/css/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      # Envoi chez Infomaniak (facultatif) : il ne s'active que si les secrets
+      # FTP_SERVER, FTP_USERNAME et FTP_PASSWORD sont renseignés dans
+      # Settings > Secrets and variables > Actions.
+      - name: Envoyer chez Infomaniak (FTP)
+        if: env.FTP_SERVER != ''
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./_site/
+          server-dir: ${{ secrets.FTP_DIR || './' }}
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4

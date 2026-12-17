@@ -23,14 +23,15 @@ Ce document est la référence pour toute nouvelle page, modification ou relectu
 | Nos études et essais | `nos-etudes-et-essais.html` |
 | Ressources complémentaires | `ressources-complementaires.html` |
 | Foire aux questions | `foire-aux-questions.html` |
-| Actualités (liste, pas les articles) | `actualites.html` |
+| Actualités (liste paginée) | `actualites.html` |
+| Chaque article | `actualites/<slug>.html` |
 | Contact | `contact.html` |
 
-Les pages suivantes renvoient encore vers greenit.eco : chaque article, le détail de chaque étude, « Nous rejoindre », les mentions légales, le registre des donations, la déclaration environnementale et le plan du site.
+Les pages suivantes renvoient encore vers greenit.eco : le détail de chaque étude, « Nous rejoindre », les mentions légales, le registre des donations, la déclaration environnementale et le plan du site.
 
 ## 3. Fonctionnement technique
 
-- **Générateur** : `build.py`, en Python, sans aucune dépendance. Il lit `src/pages/*.html` et `src/partials/header.html` / `footer.html`, puis écrit les pages `.html` à la racine et le fichier `css/site.css`.
+- **Générateur** : `build.py`, en Python ; sa seule dépendance est PyYAML. Il lit `src/pages/*.html`, `src/templates/article.html`, `src/partials/header.html` / `footer.html` et `content/articles/*.md`, puis écrit les pages `.html`, le dossier `actualites/` et le fichier `css/site.css`.
 - **Première ligne de chaque page source** : `<!--PAGE section=… page=… out=…-->`. Les sections possibles sont `asso`, `ressources`, `actus` et `contact`.
 - **Repères dans les sources** :
   - `{{href:clé}}` : lien vers une page du site.
@@ -38,10 +39,10 @@ Les pages suivantes renvoient encore vers greenit.eco : chaque article, le déta
   - `{{cur:section}}` : marque la section active du menu.
   - `<!--SPRITE-->`, `<!--HEADER-->` et `<!--FOOTER-->` : emplacements des icônes, de l'en-tête et du pied de page.
 - **Icônes** : `assets/icons/sprite.svg` contient des symboles `i-…`, issus de Material Symbols Outlined, et `logo-…`. Une page n'embarque que les icônes qu'elle utilise. On les appelle avec `<svg aria-hidden="true"><use href="#i-nom"/></svg>`.
-- **Fichiers générés** : on ne les modifie jamais à la main. On édite `src/` ou `css/tokens.css` / `css/components.css`, on lance `python3 build.py`, puis on committe le tout.
+- **Fichiers générés** : on ne les modifie jamais à la main et ils ne sont pas versionnés. On édite `src/`, `content/` ou `css/tokens.css` / `css/components.css`, on lance `python3 build.py` pour vérifier, puis on committe les sources. GitHub Actions reconstruit et publie le site.
 - **`.htaccess`** : il gère la compression et le cache pour Apache (Infomaniak).
 - **Mise en ligne prévue** :
-  1. GitHub Pages pour l'aperçu.
+  1. GitHub Pages pour l'aperçu, publié par GitHub Actions.
   2. Un sous-domaine de test chez Infomaniak, alimenté par une GitHub Action en FTP. Les identifiants vont dans les Secrets GitHub, jamais dans le code.
   3. La bascule de greenit.eco, seulement quand les articles et les redirections des anciennes adresses (`/page/` vers `page.html`) seront prêts.
 
@@ -119,15 +120,34 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
 - **JavaScript** : seulement s'il est indispensable, et le site doit fonctionner sans.
 - **Pages légères** : on garde peu d'éléments par page et on ne multiplie pas les conteneurs inutiles.
 
-## 8. Articles et blog : recommandation
+## 8. Articles (blog)
 
-- **Recommandé** : un éditeur en ligne branché sur Git, Sveltia CMS ou Decap CMS, accessible sur `/admin`. On remplit un formulaire, les articles sont enregistrés en Markdown dans le dépôt, et une GitHub Action reconstruit le site puis le déploie. Pas de base de données ni de serveur PHP.
-  - Contrepartie : chaque rédacteur a besoin d'un compte GitHub, et il faut adapter `build.py` (ou passer à Eleventy).
-- **Solution de repli** : garder WordPress uniquement pour `/actualites`, avec un thème très léger reprenant ce style.
+- **Choix fait** : un éditeur en ligne branché sur Git, **Sveltia CMS**, sur `/admin`. Pas de WordPress, pas de base de données, pas de serveur PHP.
+- **Un article** = un fichier `content/articles/AAAA-MM-JJ-<slug>.md`, avec un en-tête YAML (`title`, `date`, `category`, `summary`, `image`, `image_alt`, `sources`, `legacy_url`, `draft`) puis le texte en Markdown.
+- **Configuration de l'éditeur** : `admin/config.yml`.
+  - Champs obligatoires, titre de 70 caractères au maximum, chapô de 220 caractères au maximum.
+  - Une catégorie parmi Évènement, Étude, Outil et Prise de parole.
+  - Boutons limités : gras, italique, lien, Titre 2, Titre 3, listes, citation, image.
+  - Images converties en WebP, 1000 px au plus, qualité 65.
+- **Génération** : `build.py` lit les articles grâce à PyYAML et les transforme avec son propre moteur Markdown.
+  - Il bloque la publication s'il manque un titre, une date, un chapô, une catégorie ou le texte alternatif d'une image.
+  - Il remet les niveaux de titres d'aplomb (h2, h3, h4, sans saut).
+  - Il réécrit les anciennes adresses greenit.eco vers les pages du nouveau site.
+- **Pages générées** :
+  - chaque article dans `actualites/<slug>.html` (fil d'Ariane, catégorie, chapô, image, texte, sources, « À lire aussi ») ;
+  - la liste des actualités, paginée par 20 ;
+  - les 4 derniers articles sur l'accueil.
+- **Publication** : `.github/workflows/publier.yml` construit le site à chaque modification de `main` et le publie sur GitHub Pages (réglage Pages sur « GitHub Actions »). Il l'envoie aussi chez Infomaniak en FTPS si les secrets `FTP_*` sont renseignés. Les fichiers générés ne sont pas versionnés.
+- **Connexion des rédacteurs** : clé GitHub « fine-grained » avec le droit Contents en lecture et écriture, ou le service Sveltia CMS Authenticator. Pour avoir plusieurs rédacteurs, il faut transférer le dépôt dans une organisation GitHub de l'association. La procédure est dans `EDITER-UN-ARTICLE.md`.
+- **Reprise de l'existant** : les 16 actualités de WordPress ont été converties.
+  - Les slugs d'origine sont conservés, pour pouvoir rediriger `greenit.eco/<slug>/` vers `actualites/<slug>.html`.
+  - Les images sont en WebP, avec des textes alternatifs réécrits.
+  - 6 titres trop longs ont été raccourcis.
+  - Coquille corrigée : « Frédérique » devient « Frédéric » Bordage.
 - **Modèle de chaque article** :
-  - un titre de moins de 70 caractères et un chapô de 2 lignes ;
-  - une catégorie parmi Évènement, Étude (GT Étude), Outil et Prise de parole ;
-  - une image facultative de moins de 100 Ko, avec texte alternatif obligatoire ;
+  - un titre de 70 caractères au maximum et un chapô de 2 lignes ;
+  - une seule catégorie ;
+  - une image facultative, avec un texte alternatif obligatoire ;
   - des intertitres ;
   - des liens explicites ;
   - les sources en fin d'article ;
@@ -138,4 +158,4 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
 - On travaille dans `src/` et `css/`, on reconstruit, puis on vérifie : captures desktop et mobile, axe, clavier, poids de la page.
 - Pour récupérer du contenu ou des images de greenit.eco, on passe par un navigateur. Pour les images, on reprend de préférence l'image de partage (`og:image`) de la page concernée.
 - On livre un zip du dépôt, ou on pousse sur GitHub seulement si on le demande.
-- On réutilise les composants existants avant d'en créer de nouveaux : `btn`, `tag`, `step`, `fiche`, `reflist`, `study`, `news`, `faq`, `team` / `person`, `help`, `notice`.
+- On réutilise les composants existants avant d'en créer de nouveaux : `btn`, `tag`, `step`, `fiche`, `reflist`, `study`, `news`, `faq`, `team` / `person`, `help`, `notice`, `article`.
