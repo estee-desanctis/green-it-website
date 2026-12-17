@@ -1,0 +1,69 @@
+/* =========================================================
+   GreenIT — Design tokens v2 (charte Figma + rôles Material 3)
+   Root = valeurs brutes · Alias = rôles
+   v2 : le noir devient couleur secondaire, le vert est réservé
+   à l'action et à l'accent (fin du monochrome vert).
+   ========================================================= */
+
+@font-face { font-family: "Red Hat Display"; font-weight: 400 900; font-display: swap;
+  src: url("../assets/fonts/red-hat-display-latin-wght-normal.woff2") format("woff2"); }
+
+:root {
+  /* --- Root : primaire (vert de marque #009839) --- */
+  --primary-50:  #F2FAF5;
+  --primary-100: #D9F0E1;
+  --primary-200: #B3E0C4;
+  --primary-500: #009839; /* 3.78:1 sur blanc ✗ texte · 5.55:1 sur noir ✓ */
+  --primary-600: #00812F; /* 5.02:1 sur blanc */
+  --primary-700: #006A28; /* 6.79:1 sur blanc */
+  --primary-800: #00541F;
+
+  /* --- Root : neutres --- */
+  --neutral-50:  #F7F7F7;
+  --neutral-200: #D9D9D9;
+  --neutral-300: #BFBFBF; /* 11.4:1 sur noir */
+  --neutral-400: #8C8C8C; /* 3.36:1 sur blanc (composants) · 6.25:1 sur noir */
+  --neutral-600: #404040; /* 10.37:1 sur blanc */
+  --neutral-100: #EEEEEE;
+  --neutral-500: #666666;
+  --neutral-700: #292929;
+  --neutral-800: #171717;
+  --black: #000000;
+  --white: #FFFFFF;
+
+  /* --- Alias (Material 3) --- */
+  --md-primary: var(--primary-600);          /* action verte sur clair */
+  --md-on-primary: var(--white);
+  --md-primary-container: var(--primary-100);
+  --md-on-primary-container: var(--primary-800);
+  --md-secondary: var(--black);              /* NOUVEAU : noir = secondaire */
+  --md-on-secondary: var(--white);
+  --md-surface: var(--white);
+  --md-on-surface: var(--black);
+  --md-on-surface-variant: var(--neutral-600);
+  --md-outline: var(--black);
+  --md-outline-variant: var(--neutral-200);
+  --md-inverse-surface: var(--black);        /* bloc référentiels */
+  --md-inverse-on-surface: var(--white);
+  --md-inverse-primary: var(--primary-500);  /* vert de marque, autorisé sur noir */
+  --md-focus: var(--black);
+
+  /* --- En-tête / pied de page (repris du site actuel) --- */
+  --chrome-bg: var(--neutral-700);        /* #292929 */
+  --chrome-on: var(--white);              /* 14.4:1 */
+  --chrome-accent: #14B852;               /* soulignement page active (7.1:1 sur #292929) */
+
+  /* --- Typo : une famille, police variable (1 fichier, toutes graisses) --- */
+  --font: "Red Hat Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-display: clamp(2.25rem, 1.2rem + 5.2vw, 5.5rem);
+  --fs-h2: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --fs-h3: 1.25rem;
+  --fs-body: 1.0625rem;
+  --fs-small: .875rem;
+
+  /* --- Espacements (grille 8) & formes --- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
+  --r-sm: 4px; --r-md: 8px;
+  --rule: 3px solid var(--black);
+}

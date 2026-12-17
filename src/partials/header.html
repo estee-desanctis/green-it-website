@@ -1,0 +1,44 @@
+<header class="site-header">
+  <div class="wrap site-header__in">
+    <a class="site-logo" href="{{href:accueil}}">
+      <svg role="img" aria-label="Asso. GreenIT – accueil" viewBox="0 0 630 250" width="130" height="52"><use href="#logo-greenit"/></svg>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" hidden>
+      <svg class="menu-toggle__open" aria-hidden="true"><use href="#i-menu"/></svg><svg class="menu-toggle__close" aria-hidden="true"><use href="#i-close"/></svg>Menu
+    </button>
+    <div class="site-menu" id="site-menu">
+    <nav class="mainnav" aria-label="Menu principal">
+      <ul class="mainnav__list">
+        <li>
+          <details class="mainnav__sub{{cur:asso}}" name="mainnav">
+            <summary>L'association{{sr:asso}}<svg aria-hidden="true"><use href="#i-expand"/></svg></summary>
+            <ul>
+              <li><a href="{{href:qui}}"{{page:qui}}>Qui sommes-nous ?</a></li>
+              <li><a href="{{href:gt}}"{{page:gt}}>Les groupes de travail</a></li>
+              <li><a href="{{href:manifeste}}"{{page:manifeste}}>Manifeste de l'association</a></li>
+              <li><a href="{{href:membres}}"{{page:membres}}>Nos membres</a></li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <details class="mainnav__sub{{cur:ressources}}" name="mainnav">
+            <summary>Ressources{{sr:ressources}}<svg aria-hidden="true"><use href="#i-expand"/></svg></summary>
+            <ul>
+              <li><a href="{{href:outils}}"{{page:outils}}>Nos outils et référentiels</a></li>
+              <li><a href="{{href:etudes}}"{{page:etudes}}>Nos études et essais</a></li>
+              <li><a href="{{href:ressources}}"{{page:ressources}}>Ressources complémentaires</a></li>
+              <li><a href="{{href:faq}}"{{page:faq}}>Foire aux questions</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a class="mainnav__link{{cur:actus}}" href="{{href:actus}}"{{page:actus}}>Nos actualités</a></li>
+        <li><a class="mainnav__link{{cur:contact}}" href="{{href:contact}}"{{page:contact}}>Nous contacter</a></li>
+      </ul>
+    </nav>
+    <div class="site-header__cta">
+      <a class="pill pill--filled" href="https://www.helloasso.com/associations/association-green-it/formulaires/1">Faire un don<span class="sr"> (site HelloAsso)</span><svg aria-hidden="true"><use href="#i-ext"/></svg></a>
+      <a class="pill pill--outline" href="https://greenit.eco/nous-rejoindre/">Rejoindre l'asso</a>
+    </div>
+    </div>
+  </div>
+</header>

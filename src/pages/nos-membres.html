@@ -1,0 +1,53 @@
+<!--PAGE section=asso page=membres out=nos-membres.html-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nos membres – Asso. GreenIT</title>
+<meta name="description" content="Où sont les membres de l&#x27;association GreenIT ? La carte interactive des bénévoles, partout en France.">
+<meta name="theme-color" content="#292929">
+<meta name="robots" content="noai, noimageai">
+<link rel="preload" href="assets/fonts/red-hat-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<!--SPRITE-->
+<a class="skip" href="#main">Aller au contenu principal</a>
+
+<!--HEADER-->
+
+<main id="main">
+  <div class="wrap hero">
+    <nav aria-label="Fil d'Ariane">
+      <ol class="bc"><li><a href="{{href:accueil}}">Accueil</a></li><li><a href="{{href:qui}}">L'association</a></li><li aria-current="page">Nos membres</li></ol>
+    </nav>
+    <div class="hero__grid">
+      <div>
+        <h1>Nos membres</h1>
+        <p class="lead">Les bénévoles de l'association agissent depuis toute la France. Retrouvez-les sur la carte interactive des membres.</p>
+      </div>
+    </div>
+  </div>
+  <section class="help" aria-labelledby="t-carte">
+    <div class="wrap join">
+      <a class="mapcard" href="https://padlet.com/l_demontenay/o-trouver-d-autres-membres-de-greenit-yfnbixm7yz4ho1nh">
+        <img src="assets/img/carte-membres.webp" alt="" width="320" height="295" loading="lazy" decoding="async">
+        <span class="mapcard__label"><svg aria-hidden="true"><use href="#i-location_on"/></svg>Ouvrir la carte interactive</span>
+      </a>
+      <div class="join__text">
+        <h2 id="t-carte">Où sommes-nous ?</h2>
+        <p>La carte interactive des membres est hébergée sur Padlet, un service externe. Elle permet de trouver d'autres membres près de chez vous.</p>
+        <div class="help__actions">
+          <a class="btn btn--black" href="https://greenit.eco/nous-rejoindre/">Devenir membre de l'association</a>
+          <a class="btn btn--outline" href="{{href:gt}}">Voir les groupes de travail</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!--FOOTER-->
+</body>
+</html>
