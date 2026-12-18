@@ -131,8 +131,8 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
   - `commit.identity: user` : chaque enregistrement porte le nom et l'e-mail du rédacteur.
 - **Un article** = `content/articles/AAAA-MM-JJ-<slug>.md`, avec un en-tête YAML puis le texte en Markdown. Champs de l'en-tête : `statut` (Brouillon / Publié), `title`, `date`, `category`, `summary`, `image`, `image_alt`, `gallery` (`src`, `alt`, `caption`), `sources` (`title`, `url`), `legacy_url`. `settings.content.merge` garde les champs que l'éditeur n'affiche pas.
 - **Publication** (choix d'Estée) :
-  - **Deux dossiers, deux listes dans l'éditeur** : `content/brouillons/` (« Brouillons », où l'on crée, liste par défaut) et `content/articles/` (« Articles publiés », création désactivée). C'est le seul moyen d'avoir une bascule brouillons / publiés, puisque Pages CMS n'a pas de filtre.
-  - **Enregistrer** garde toujours l'article en brouillon. Le `statut` et la `date` sont des champs cachés, remplis par les actions.
+  - **Deux dossiers, deux listes dans l'éditeur** : `content/brouillons/` (« Brouillons », où l'on crée, liste par défaut) et `content/articles/` (« Articles publiés », sous-dossiers autorisés pour ranger : un article créé là reste invisible tant qu'il n'a pas `statut: Publié`). C'est le seul moyen d'avoir une bascule brouillons / publiés, puisque Pages CMS n'a pas de filtre.
+  - **Enregistrer** garde toujours l'article en brouillon. Les champs `statut`, `date`, `lien`, `apercu` et `publication_programmee` sont cachés dans le formulaire et remplis par les actions ; `lien`, `apercu` et `publication_programmee` s'affichent en colonnes dans les listes.
   - **Publier ou programmer** (dans Brouillons) : un champ date et heure, à laisser vide pour publier maintenant. Pages CMS n'a pas de champ date pour ses actions, ni de valeur par défaut « maintenant ».
     - Date vide : statut Publié, date du jour, `lien` rempli, fichier déplacé dans `content/articles/`.
     - Date à venir (`JJ/MM/AAAA HH:MM`, heure de Paris) : statut Programmé, `publication_programmee` rempli. La tâche des 15 minutes publie et déplace le fichier.
@@ -142,10 +142,11 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
   - Les actions passent par `.github/workflows/publier.yml` puis `outils/articles.py`. Leurs commits sont marqués `[technique]` et ne comptent pas comme des modifications. L'historique suit les déplacements (auteur conservé).
   - Un brouillon incomplet ne bloque pas la publication du reste du site.
 - **Limites de Pages CMS** (interface non modifiable) :
-  - « Nouvelle entrée » et « Créer l'entrée » ne se renomment pas ;
+  - « Nouvelle entrée » et « Créer l'entrée » ne se renomment pas, même si Estée préférerait « Sauvegarder le brouillon » ; on ne peut pas non plus changer les boutons après l'enregistrement (les actions apparaissent seulement sur un article enregistré) ;
   - pas de croix pour effacer la recherche ;
   - pas de lien cliquable dans les listes : l'adresse s'affiche en texte, à copier.
 - **Catégorie facultative** : sans catégorie, l'article est rangé dans « Sans catégorie ».
+- **Page article** : texte à gauche et, à partir de 1000 px, encadré « À lire aussi » collant à droite, avec 3 articles et le bouton « Toutes les actualités » ; sur mobile, cet encadré passe sous l'article.
 - **Page Actualités** : la liste complète, sans pagination, avec des filtres par catégorie (dont « Sans catégorie »), par année et par ordre (plus récents d'abord par défaut). Les filtres tiennent en environ 0,7 Ko de JavaScript ; sans JavaScript, la liste reste complète.
 - **Éditeur de texte** :
   - texte riche enregistré en Markdown ;

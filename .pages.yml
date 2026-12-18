@@ -40,7 +40,7 @@ content:
       label: Nouvel article
     view:
       primary: title
-      fields: [title, publication_programmee, category]
+      fields: [title, publication_programmee, apercu, category]
       sort: [title, publication_programmee]
       search: [title, category]
     actions:
@@ -71,18 +71,15 @@ content:
       - name: lien
         label: Adresse sur le site
         type: string
-        readonly: true
-        description: "Remplie automatiquement à la publication : copiez-la pour vérifier l'article en ligne."
+        hidden: true
       - name: apercu
         label: Adresse de l'aperçu
         type: string
-        readonly: true
-        description: "Remplie par le bouton « Aperçu sur le site ». Page non référencée, à ne pas diffuser."
+        hidden: true
       - name: publication_programmee
         label: Publication programmée le
         type: string
-        readonly: true
-        description: "Rempli par le bouton « Publier ou programmer » (heure de Paris). Vide : pas de publication prévue."
+        hidden: true
       - name: title
         label: Titre
         type: string
@@ -183,21 +180,30 @@ content:
               regex: '^(https?://|mailto:)'
               message: "L'adresse doit commencer par https://"
 
-  # 2. Articles publiés : en ligne sur le site. On peut les corriger, ou les retirer du site.
+  # 2. Articles publiés : en ligne sur le site. On peut les ranger dans des dossiers, les corriger ou les retirer du site.
+  #    Un article créé ici reste un brouillon (statut caché « Brouillon ») tant qu'on ne clique pas sur « Publier ou programmer ».
   - name: articles
     label: Articles publiés
     type: collection
     path: content/articles
     filename: "{year}-{month}-{day}-{primary}.md"
-    operations:
-      create: false
+    create:
+      label: Nouvel article (brouillon)
     view:
       primary: title
-      fields: [title, date, category, lien]
+      fields: [title, statut, date, category, lien]
       sort: [date, title]
       search: [title, category]
       default: { sort: date, order: desc }
     actions:
+      - name: publier
+        label: Publier ou programmer
+        scope: entry
+        workflow: publier.yml
+        fields:
+          - name: quand
+            label: "Date et heure de publication, heure de Paris (ex. 24/12/2026 09:30). Laissez vide pour publier maintenant."
+            type: text
       - name: depublier
         label: Repasser en brouillon
         scope: entry
@@ -217,18 +223,15 @@ content:
       - name: lien
         label: Adresse sur le site
         type: string
-        readonly: true
-        description: "Remplie automatiquement à la publication : copiez-la pour vérifier l'article en ligne."
+        hidden: true
       - name: apercu
         label: Adresse de l'aperçu
         type: string
-        readonly: true
-        description: "Remplie par le bouton « Aperçu sur le site ». Page non référencée, à ne pas diffuser."
+        hidden: true
       - name: publication_programmee
         label: Publication programmée le
         type: string
-        readonly: true
-        description: "Rempli par le bouton « Publier ou programmer » (heure de Paris). Vide : pas de publication prévue."
+        hidden: true
       - name: title
         label: Titre
         type: string

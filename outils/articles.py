@@ -65,10 +65,10 @@ def publish(meta, path, when):
 
 
 def move(path, folder):
-    """Déplace l'article dans folder ; renvoie le nouveau chemin."""
-    target = folder/path.name
-    if target == path:
+    """Déplace l'article dans folder (sauf s'il y est déjà, sous-dossier compris) ; renvoie le nouveau chemin."""
+    if folder in path.parents:
         return path
+    target = folder/path.name
     if target.exists():
         fail(f"Un article nommé {path.name} existe déjà dans {folder.relative_to(root)} : renommez celui-ci puis réessayez.")
     folder.mkdir(parents=True, exist_ok=True)
@@ -142,7 +142,7 @@ def action():
 def programmes():
     now = datetime.now(TZ)
     done = []
-    for path in sorted(DRAFTS.glob("*.md")):
+    for path in sorted(DRAFTS.rglob("*.md")) + sorted(PUBLISHED.rglob("*.md")):
         meta, body = read(path)
         if meta.get("statut") != "Programmé":
             continue

@@ -260,7 +260,7 @@ NOW = datetime.now(ZoneInfo("Europe/Paris")).replace(tzinfo=None)
 
 
 def is_published(meta):
-    """Brouillon (content/brouillons) programmé dont l'heure est passée : publié sans attendre le déplacement."""
+    """Article programmé dont l'heure est passée : publié sans attendre la tâche des 15 minutes."""
     statut = str(meta.get("statut") or "").strip().lower()
     if statut.startswith("programm"):
         try:
@@ -270,13 +270,15 @@ def is_published(meta):
     return False
 
 
-for f in sorted((root/"content/articles").glob("*.md")) + sorted((root/"content/brouillons").glob("*.md")):
+SLUG_FILES = {}
+for f in sorted((root/"content/articles").rglob("*.md")) + sorted((root/"content/brouillons").rglob("*.md")):
     raw = f.read_text(encoding="utf-8")
     m = re.match(r"---\n(.*?)\n---\n?(.*)", raw, re.S)
     if not m:
         errors.append(f"{f.name} : en-tête YAML absent"); continue
     meta, body = yaml.safe_load(m.group(1)) or {}, m.group(2)
-    published = f.parent.name == "articles" or is_published(meta)
+    in_published = (root/"content/articles") in f.parents
+    published = (in_published and str(meta.get("statut") or "").strip().lower().startswith("publi")) or is_published(meta)
     if not published and not meta.get("apercu_token"):
         continue   # brouillon sans aperçu : rien à générer
     errs = errors if published else []   # un brouillon incomplet ne bloque pas la publication du site
@@ -300,6 +302,9 @@ for f in sorted((root/"content/articles").glob("*.md")) + sorted((root/"content/
          "author": str(meta.get("author") or author or "Association Green IT"),
          "updated": updated if updated and d and updated > d else None}
     if published:
+        if slug in SLUG_FILES:
+            errors.append(f"{f.name} : même adresse que {SLUG_FILES[slug]} (actualites/{slug}.html) : renommez l'un des deux")
+        SLUG_FILES[slug] = f.name
         articles.append(a)
         ARTICLE_BY_SLUG[slug] = slug
     else:

@@ -17,34 +17,32 @@
 <!--HEADER-->
 
 <main id="main">
-  <article class="wrap article">
-    <nav aria-label="Fil d'Ariane">
+  <div class="wrap">
+    <nav class="article__bc" aria-label="Fil d'Ariane">
       <ol class="bc"><li><a href="{{href:accueil}}">Accueil</a></li><li><a href="{{href:actus}}">Actualités</a></li><li aria-current="page">{{title}}</li></ol>
     </nav>
-    <header class="article__hd">
-      <p class="news__meta"><span>Publié le <time datetime="{{date_iso}}">{{date}}</time></span>{{updated}}{{category}}</p>
-      <h1>{{title}}</h1>
-      <p class="article__lead">{{summary}}</p>
-    </header>
-    {{image}}
-    <div class="prose article__body">
+    <div class="article-layout">
+      <article class="article">
+        <header class="article__hd">
+          <p class="news__meta"><span>Publié le <time datetime="{{date_iso}}">{{date}}</time></span>{{updated}}{{category}}</p>
+          <h1>{{title}}</h1>
+          <p class="article__lead">{{summary}}</p>
+        </header>
+        {{image}}
+        <div class="prose article__body">
 {{body}}
-    </div>
-    {{gallery}}
-    {{sources}}
-    <p class="article__author">Écrit par <strong>{{author}}</strong></p>
-    <p class="article__back"><a class="btn btn--outline" href="{{href:actus}}">Toutes les actualités</a></p>
-  </article>
-  <section class="step" aria-labelledby="t-related">
-    <div class="wrap step__grid">
-      <header class="step__hd">
+        </div>
+        {{gallery}}
+        {{sources}}
+        <p class="article__author">Écrit par <strong>{{author}}</strong></p>
+      </article>
+      <aside class="article__aside" aria-labelledby="t-related">
         <h2 id="t-related">À lire aussi</h2>
-      </header>
-      <div>
         {{related}}
-      </div>
+        <p><a class="btn btn--outline" href="{{href:actus}}">Toutes les actualités</a></p>
+      </aside>
     </div>
-  </section>
+  </div>
 </main>
 
 <!--FOOTER-->

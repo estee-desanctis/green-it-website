@@ -14,9 +14,9 @@ Les actualités de greenit.eco s'écrivent dans **Pages CMS**, un éditeur en li
 
 Le menu de gauche a deux listes :
 - **Brouillons** (on écrit ici) : articles en cours, et articles programmés avec leur date prévue ;
-- **Articles publiés** : articles en ligne, avec leur adresse sur le site.
+- **Articles publiés** : articles en ligne, avec leur adresse sur le site. L'icône dossier, à côté de la recherche, permet de les ranger dans des dossiers (par année, par thème…), sans effet sur leur adresse.
 
-Dans **Brouillons**, cliquez sur **Nouvel article**. L'éditeur affiche « Nouvelle entrée » : c'est le nom que Pages CMS donne à un article, il n'est pas modifiable. Remplissez :
+Dans **Brouillons**, cliquez sur **Nouvel article**. Pages CMS affiche « Nouvelle entrée » et « Créer l'entrée » : ces textes sont fixes et ne se modifient pas. « Créer l'entrée », puis « Enregistrer », sauvegarde le brouillon. Les boutons de publication apparaissent une fois l'article enregistré. Remplissez :
 
 | Champ | Règle |
 |---|---|
@@ -32,7 +32,7 @@ Dans **Brouillons**, cliquez sur **Nouvel article**. L'éditeur affiche « Nouve
 ### Enregistrer, prévisualiser, publier
 
 - **Créer l'entrée / Enregistrer** : l'article est enregistré **en brouillon**, rien n'apparaît sur le site. Enregistrez aussi souvent que vous voulez.
-- **Aperçu sur le site** (bouton d'action de l'article) : crée une page d'aperçu non référencée. Son adresse apparaît dans « Adresse de l'aperçu » au bout de 2 à 3 minutes (rechargez la page). Elle se met à jour à chaque enregistrement. Ne la diffusez pas.
+- **Aperçu sur le site** (bouton d'action de l'article) : crée une page d'aperçu non référencée. Son adresse s'affiche dans le suivi de l'action et dans la colonne « Adresse de l'aperçu » de la liste Brouillons, au bout de 2 à 3 minutes. Elle se met à jour à chaque enregistrement. Ne la diffusez pas.
 - **Publier ou programmer** : enregistrez d'abord, puis cliquez sur ce bouton.
   - **Laissez la date vide** pour publier tout de suite. L'article est daté du jour, passe dans « Articles publiés » et est en ligne en 2 à 3 minutes.
   - **Saisissez une date à venir**, heure de Paris (par exemple `24/12/2026 09:30`), pour programmer la publication. L'article reste dans Brouillons, avec la date prévue affichée. Il est publié automatiquement à cette heure, avec 15 à 30 minutes de décalage au plus.
