@@ -25,7 +25,7 @@ Dans l'éditeur, ouvrez **Articles** puis **New article** (Nouvel article). Remp
 | Titre | 70 caractères au maximum. Il dit de quoi parle l'article. |
 | Date de publication | Les articles sont classés du plus récent au plus ancien. |
 | Catégorie | Une seule : Évènement, Étude, Outil ou Prise de parole. |
-| Chapô | 2 lignes (220 caractères au maximum). Il résume l'article ; il s'affiche sous le titre et dans la liste des actualités. |
+| Résumé | 2 lignes (220 caractères au maximum). Il s’affiche sous le titre et dans la liste des actualités. |
 | Image principale | Facultative. Elle est convertie et allégée automatiquement. Évitez les visuels chargés de texte. |
 | Texte alternatif | Obligatoire si vous mettez une image : décrivez ce qu'elle montre ou ce qu'elle apprend. |
 | Texte | Structuré par des intertitres (Titre 2, puis Titre 3). |
@@ -36,7 +36,8 @@ Cliquez sur **Save** (Enregistrer). Le site se met à jour tout seul quelques mi
 
 ## Bonnes pratiques (accessibilité et sobriété)
 
-- **Intertitres** : utilisez les boutons « Titre 2 » et « Titre 3 », dans l'ordre, jamais du gras à la place d'un titre.
+- **Intertitres** : utilisez les boutons « Titre 2 », « Titre 3 » puis « Titre 4 », dans l’ordre, jamais du gras à la place d’un titre.
+- **Couleurs** : pour mettre un passage en valeur, insérez un « Encadré coloré » (bouton +) : vert clair pour un point à retenir, gris pour un aparté, noir pour un chiffre clé. Ce sont les seules couleurs possibles : elles respectent la charte et restent lisibles par tous.
 - **Liens** : le texte du lien dit où il mène (« Lire l'étude Métaux 2026 »), jamais « cliquez ici » ni une adresse brute.
 - **Images** : une ou deux suffisent. Chaque image a un texte alternatif. Pour un graphique, donnez ses chiffres clés dans le texte alternatif ou dans le texte de l'article.
 - **Vidéos** : ne les intégrez pas ; mettez un lien vers YouTube.
@@ -44,7 +45,7 @@ Cliquez sur **Save** (Enregistrer). Le site se met à jour tout seul quelques mi
 
 ## Si la publication échoue
 
-Le site vérifie chaque article avant de le publier. S'il manque un titre, un chapô, une catégorie ou un texte alternatif d'image, la publication est bloquée et l'ancienne version reste en ligne. Le message d'erreur est visible dans l'onglet **Actions** du dépôt GitHub (ligne rouge > « Générer les pages »). Corrigez l'article dans l'éditeur et enregistrez à nouveau.
+Le site vérifie chaque article avant de le publier. S’il manque un titre, un résumé, une catégorie ou un texte alternatif d'image, la publication est bloquée et l'ancienne version reste en ligne. Le message d'erreur est visible dans l'onglet **Actions** du dépôt GitHub (ligne rouge > « Générer les pages »). Corrigez l'article dans l'éditeur et enregistrez à nouveau.
 
 ## Pour l'administrateur : comptes des rédacteurs
 

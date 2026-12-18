@@ -126,8 +126,18 @@ def figure(alt, src, title, prefix, where, lazy=True):
     return f'<figure><img src="{html.escape(src_local)}" alt="{html.escape(alt.strip())}"{dims}{load}>{cap}</figure>'
 
 
+CALLOUTS = {"vert": "Encadré", "gris": "Encadré", "noir": "Encadré"}
+
+
 def markdown(md, prefix, where, levels=None):
-    out, blocks = [], re.split(r"\n\s*\n", md.strip().replace("\r\n", "\n"))
+    md = md.strip().replace("\r\n", "\n")
+    boxes = []
+    def box(m):   # :::encadre vert … ::: → encadré aux couleurs de la charte
+        color = m.group(1) if m.group(1) in CALLOUTS else "vert"
+        boxes.append((color, m.group(2)))
+        return f"\n\n\x01BOX{len(boxes) - 1}\x01\n\n"
+    md = re.sub(r"^:::\s*encadre\s*(\w*)\s*\n(.*?)\n:::\s*$", box, md, flags=re.S | re.M)
+    out, blocks = [], re.split(r"\n\s*\n", md)
     if levels is None:   # niveaux de titres utilisés → h2, h3, h4 sans saut (le h1 est le titre)
         used = sorted({len(m.group(1)) for b in blocks for m in [re.match(r"\s*(#{1,6})\s", b)] if m})
         levels = {lv: min(2 + i, 4) for i, lv in enumerate(used)}
@@ -135,6 +145,10 @@ def markdown(md, prefix, where, levels=None):
         b = b.rstrip()
         if not b.strip():
             continue
+        m = re.fullmatch(r"\x01BOX(\d+)\x01", b.strip())
+        if m:
+            color, inner = boxes[int(m.group(1))]
+            out.append(f'<div class="callout callout--{color}">{markdown(inner, prefix, where, levels)}</div>'); continue
         m = re.fullmatch(r"(#{1,6})\s+(.+)", b.strip())
         if m:
             level = levels.get(len(m.group(1)), 4)
@@ -178,7 +192,7 @@ for f in sorted((root/"content/articles").glob("*.md")):
     slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", f.stem)
     d = meta.get("date")
     d = d if isinstance(d, date) else date.fromisoformat(str(d)[:10]) if d else None
-    for field, label in [("title", "titre"), ("summary", "chapô"), ("category", "catégorie")]:
+    for field, label in [("title", "titre"), ("summary", "résumé"), ("category", "catégorie")]:
         if not str(meta.get(field) or "").strip():
             errors.append(f"{f.name} : {label} manquant")
     if not d:
@@ -283,6 +297,13 @@ for i, a in enumerate(articles):
                .replace("{{related}}", newslist(others, P, summary=False)))
     text, _ = finish(text, {"section": "actus", "page": "article"}, P, where)
     (outdir/f"{a['slug']}.html").write_text(text, encoding="utf-8")
+    stem = a["file"][:-3]
+    if stem != a["slug"]:   # adresse avec la date (lien « voir sur le site » de l'éditeur) → redirection
+        t = html.escape(a["title"])
+        (outdir/f"{stem}.html").write_text(
+            f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+            f'<link rel="canonical" href="{a["slug"]}.html"><meta http-equiv="refresh" content="0; url={a["slug"]}.html">'
+            f'<title>{t}</title></head><body><p><a href="{a["slug"]}.html">{t}</a></p></body></html>', encoding="utf-8")
     if len(a["title"]) > 70:
         print(f"  avertissement : titre de plus de 70 caractères ({where})")
 print(f"actualites/ : {len(articles)} articles")

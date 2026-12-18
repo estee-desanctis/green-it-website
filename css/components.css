@@ -330,3 +330,11 @@ h1{font-size:var(--fs-display);font-weight:900;line-height:.95;letter-spacing:-.
 .pager{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--sp-5)}
 .bc li{overflow-wrap:anywhere;min-width:0}
 .article__body a{overflow-wrap:anywhere}
+.article__body h4{font-size:1rem;font-weight:700;margin-top:var(--sp-4)}
+.callout{padding:var(--sp-4) var(--sp-5);border-radius:var(--r-md);display:grid;gap:var(--sp-3)}
+.callout--vert{background:var(--primary-100)}
+.callout--gris{background:#F0F0F0}
+.callout--noir{background:#000}
+.prose.article__body .callout--noir p,.prose.article__body .callout--noir li,.callout--noir h2,.callout--noir h3,.callout--noir h4{color:#fff}
+.prose.article__body .callout--noir a{color:#fff}
+.prose.article__body .callout--noir a:focus-visible{outline-color:#fff}

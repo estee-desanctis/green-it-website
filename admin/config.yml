@@ -38,7 +38,7 @@ collections:
     label_singular: article
     description: >-
       Actualités de l'association. Chaque article suit le même modèle :
-      titre court, chapô, catégorie, texte structuré par des intertitres et, si besoin, une image et des sources.
+      titre court, résumé, catégorie, texte structuré par des intertitres et, si besoin, une image et des sources.
     folder: content/articles
     extension: md
     format: frontmatter
@@ -65,10 +65,10 @@ collections:
         options: [Évènement, Étude, Outil, Prise de parole]
         hint: "Une seule catégorie."
       - name: summary
-        label: Chapô
+        label: Résumé
         widget: text
-        hint: "Deux lignes (220 caractères au maximum). Il apparaît dans la liste des actualités et sous le titre."
-        pattern: ['^[\s\S]{20,220}$', "Le chapô doit faire entre 20 et 220 caractères."]
+        hint: "Deux lignes (220 caractères au maximum). Il apparaît sous le titre et dans la liste des actualités."
+        pattern: ['^[\s\S]{20,220}$', "Le résumé doit faire entre 20 et 220 caractères."]
       - name: image
         label: Image principale
         widget: image
@@ -82,11 +82,12 @@ collections:
       - name: body
         label: Texte
         widget: markdown
-        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
-        editor_components: [image]
+        buttons: [bold, italic, link, heading-two, heading-three, heading-four, bulleted-list, numbered-list, quote]
+        editor_components: [image, encadre]
         linked_images: false
         hint: >-
-          Structurez avec des intertitres (« Titre 2 », puis « Titre 3 »). Le texte d'un lien dit où il mène :
+          Structurez avec des intertitres (« Titre 2 », puis « Titre 3 » et « Titre 4 », dans l'ordre).
+          Pour mettre un passage en valeur, insérez un « Encadré coloré » (vert, gris ou noir, aux couleurs de la charte). Le texte d'un lien dit où il mène :
           jamais « cliquez ici » ni une adresse brute. Pour une vidéo, mettez un lien vers YouTube plutôt que de l'intégrer.
           Chaque image ajoutée dans le texte doit avoir un texte alternatif.
       - name: sources

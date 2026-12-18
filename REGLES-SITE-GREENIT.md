@@ -125,19 +125,22 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
 - **Choix fait** : un éditeur en ligne branché sur Git, **Sveltia CMS**, sur `/admin`. Pas de WordPress, pas de base de données, pas de serveur PHP.
 - **Un article** = un fichier `content/articles/AAAA-MM-JJ-<slug>.md`, avec un en-tête YAML (`title`, `date`, `category`, `summary`, `image`, `image_alt`, `sources`, `legacy_url`, `draft`) puis le texte en Markdown.
 - **Configuration de l'éditeur** : `admin/config.yml`.
-  - Champs obligatoires, titre de 70 caractères au maximum, chapô de 220 caractères au maximum.
+  - Champs obligatoires, titre de 70 caractères au maximum, résumé de 220 caractères au maximum.
   - Une catégorie parmi Évènement, Étude, Outil et Prise de parole.
-  - Boutons limités : gras, italique, lien, Titre 2, Titre 3, listes, citation, image.
+  - Boutons limités : gras, italique, lien, Titre 2, Titre 3, Titre 4, listes, citation, image, et « Encadré coloré » (vert clair, gris ou noir : seules couleurs autorisées, pour respecter la charte et les contrastes).
   - Images converties en WebP, 1000 px au plus, qualité 65.
 - **Génération** : `build.py` lit les articles grâce à PyYAML et les transforme avec son propre moteur Markdown.
-  - Il bloque la publication s'il manque un titre, une date, un chapô, une catégorie ou le texte alternatif d'une image.
+  - Il bloque la publication s'il manque un titre, une date, un résumé, une catégorie ou le texte alternatif d'une image.
   - Il remet les niveaux de titres d'aplomb (h2, h3, h4, sans saut).
+  - Il transforme les blocs `:::encadre vert|gris|noir … :::` en encadrés colorés.
+  - Il crée aussi une page de redirection `actualites/AAAA-MM-JJ-<slug>.html` vers `actualites/<slug>.html`, pour que le lien « voir sur le site » de l'éditeur fonctionne.
   - Il réécrit les anciennes adresses greenit.eco vers les pages du nouveau site.
 - **Pages générées** :
-  - chaque article dans `actualites/<slug>.html` (fil d'Ariane, catégorie, chapô, image, texte, sources, « À lire aussi ») ;
+  - chaque article dans `actualites/<slug>.html` (fil d'Ariane, catégorie, résumé, image, texte, sources, « À lire aussi ») ;
   - la liste des actualités, paginée par 20 ;
   - les 4 derniers articles sur l'accueil.
 - **Publication** : `.github/workflows/publier.yml` construit le site à chaque modification de `main` et le publie sur GitHub Pages (réglage Pages sur « GitHub Actions »). Il l'envoie aussi chez Infomaniak en FTPS si les secrets `FTP_*` sont renseignés. Les fichiers générés ne sont pas versionnés.
+- **Enregistrer = publier** : chaque enregistrement dans l'éditeur crée un commit sur `main`, et le site se met à jour en 2 à 3 minutes. Sauf si la case Brouillon est cochée.
 - **Connexion des rédacteurs** : clé GitHub « fine-grained » avec le droit Contents en lecture et écriture, ou le service Sveltia CMS Authenticator. Pour avoir plusieurs rédacteurs, il faut transférer le dépôt dans une organisation GitHub de l'association. La procédure est dans `EDITER-UN-ARTICLE.md`.
 - **Reprise de l'existant** : les 16 actualités de WordPress ont été converties.
   - Les slugs d'origine sont conservés, pour pouvoir rediriger `greenit.eco/<slug>/` vers `actualites/<slug>.html`.
@@ -145,7 +148,7 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
   - 6 titres trop longs ont été raccourcis.
   - Coquille corrigée : « Frédérique » devient « Frédéric » Bordage.
 - **Modèle de chaque article** :
-  - un titre de 70 caractères au maximum et un chapô de 2 lignes ;
+  - un titre de 70 caractères au maximum et un résumé de 2 lignes ;
   - une seule catégorie ;
   - une image facultative, avec un texte alternatif obligatoire ;
   - des intertitres ;

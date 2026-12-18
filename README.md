@@ -21,7 +21,7 @@ Site statique, accessible et écoconçu de l'association GreenIT, conforme à la
 
 ## Structure
 
-- `content/articles/` : un fichier Markdown par article (en-tête YAML : titre, date, catégorie, chapô, image, texte alternatif, sources)
+- `content/articles/` : un fichier Markdown par article (en-tête YAML : titre, date, catégorie, résumé, image, texte alternatif, sources)
 - `admin/` : l'éditeur d'articles (Sveltia CMS) et sa configuration `config.yml` (champs obligatoires, formats, boutons autorisés)
 - `src/pages/` : contenu de chaque page (1re ligne : section, page et fichier de sortie)
 - `src/templates/article.html` : gabarit d'un article
@@ -42,7 +42,7 @@ Les fichiers HTML de la racine, le dossier `actualites/` et `css/site.css` sont 
 - sur GitHub Pages : réglage à faire une fois dans **Settings > Pages > Source : GitHub Actions** ;
 - chez Infomaniak, si les secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (et éventuellement `FTP_DIR`) sont renseignés dans **Settings > Secrets and variables > Actions**.
 
-Si un article est incomplet (titre, chapô, catégorie ou texte alternatif manquant), la construction échoue et l'ancienne version reste en ligne.
+Si un article est incomplet (titre, résumé, catégorie ou texte alternatif manquant), la construction échoue et l'ancienne version reste en ligne.
 
 ## Travailler en local
 
