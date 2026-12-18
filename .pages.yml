@@ -60,7 +60,7 @@ content:
           title: Créer un aperçu ?
           message: "Enregistrez d'abord vos modifications. Une page d'aperçu non référencée est créée en 2 à 3 minutes ; son adresse s'affiche dans « Adresse de l'aperçu » (rechargez la page). Elle se met à jour à chaque enregistrement."
           button: Créer l'aperçu
-    fields: &champs
+    fields:
       - name: statut
         label: Statut
         type: select
