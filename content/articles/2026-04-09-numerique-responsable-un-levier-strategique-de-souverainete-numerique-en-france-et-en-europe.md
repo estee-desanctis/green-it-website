@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/numerique-responsable-un-levier-strategique-de-souverainete-numerique-en-france-et-en-europe.html
 title: 'Numérique responsable : un levier de souveraineté numérique'
 date: '2026-04-09'
 category: Étude

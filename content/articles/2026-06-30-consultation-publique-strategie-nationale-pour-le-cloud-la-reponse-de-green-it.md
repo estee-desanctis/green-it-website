@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/consultation-publique-strategie-nationale-pour-le-cloud-la-reponse-de-green-it.html
 title: 'Stratégie nationale pour le cloud : la réponse de Green IT'
 date: '2026-06-30'
 category: Étude

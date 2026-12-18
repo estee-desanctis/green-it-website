@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/un-nouveau-guide-numerique-responsable-pour-les-pme-avec-resil-it.html
 title: Un nouveau guide Numérique Responsable pour les PME avec RESIL IT
 date: '2026-10-15'
 category: Évènement

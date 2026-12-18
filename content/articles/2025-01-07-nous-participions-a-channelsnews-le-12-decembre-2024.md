@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/nous-participions-a-channelsnews-le-12-decembre-2024.html
 title: Nous participions à ChannelsNews, le 12 décembre 2024
 date: '2025-01-07'
 category: Prise de parole

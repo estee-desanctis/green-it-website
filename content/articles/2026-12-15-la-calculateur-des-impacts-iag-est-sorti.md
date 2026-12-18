@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/la-calculateur-des-impacts-iag-est-sorti.html
 title: Le calculateur des impacts environnementaux de l’IAG est sorti !
 date: '2026-12-15'
 category: Outil

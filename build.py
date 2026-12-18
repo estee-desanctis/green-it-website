@@ -11,7 +11,8 @@ Dépendances : PyYAML (en-tête des articles) et Pillow (images converties en We
 pip install pyyaml pillow. Auteur et date de dernière modification : historique Git.
 """
 from pathlib import Path
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 import html
 import re
 import shutil
@@ -30,7 +31,7 @@ except ImportError:
 
 root = Path(__file__).parent
 CATEGORIES = ["Évènement", "Étude", "Outil", "Prise de parole"]
-PER_PAGE = 20          # articles par page de la liste des actualités
+NO_CAT = "Sans catégorie"
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre"]
 
@@ -49,7 +50,7 @@ HREF = {  # pages du site (clé utilisée dans les gabarits → fichier génér�
     "manifeste": "manifeste-de-lassociation.html", "membres": "nos-membres.html",
     "outils": "nos-outils-et-referentiels.html", "etudes": "nos-etudes-et-essais.html",
     "ressources": "ressources-complementaires.html", "faq": "foire-aux-questions.html",
-    "actus": "actualites.html", "contact": "contact.html",
+    "actus": "actualites.html", "contact": "contact.html", "rejoindre": "nous-rejoindre.html",
 }
 SECTIONS = ["asso", "ressources", "actus", "contact"]
 errors = []
@@ -252,44 +253,69 @@ OLD_PAGES = {"": HREF["accueil"], "qui-sommes-nous": HREF["qui"], "les-groupes-d
              "manifeste-de-lassociation": HREF["manifeste"], "nos-membres": HREF["membres"],
              "nos-outils-et-referentiels": HREF["outils"], "nos-etudes-et-essais": HREF["etudes"],
              "ressources-complementaires": HREF["ressources"], "foire-aux-questions": HREF["faq"],
-             "actualites": HREF["actus"], "contact": HREF["contact"]}
-articles, ARTICLE_BY_SLUG = [], {}
+             "actualites": HREF["actus"], "contact": HREF["contact"], "nous-rejoindre": HREF["rejoindre"]}
+articles, previews, ARTICLE_BY_SLUG = [], [], {}
+NOW = datetime.now(ZoneInfo("Europe/Paris")).replace(tzinfo=None)
+
+
+def is_published(meta):
+    statut = str(meta.get("statut") or "").strip().lower()
+    if statut.startswith("publi"):
+        return True
+    if statut.startswith("programm"):
+        try:
+            return datetime.strptime(str(meta.get("publication_programmee")), "%Y-%m-%d %H:%M") <= NOW
+        except ValueError:
+            return False
+    return False   # brouillon, ou statut absent : jamais publié
+
+
 for f in sorted((root/"content/articles").glob("*.md")):
     raw = f.read_text(encoding="utf-8")
     m = re.match(r"---\n(.*?)\n---\n?(.*)", raw, re.S)
     if not m:
         errors.append(f"{f.name} : en-tête YAML absent"); continue
     meta, body = yaml.safe_load(m.group(1)) or {}, m.group(2)
-    statut = str(meta.get("statut") or "").strip().lower()
-    if statut.startswith("brouillon") or (not statut and meta.get("draft")):
-        continue
+    published = is_published(meta)
+    if not published and not meta.get("apercu_token"):
+        continue   # brouillon sans aperçu : rien à générer
+    errs = errors if published else []   # un brouillon incomplet ne bloque pas la publication du site
     slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", f.stem)
     d = meta.get("date")
     d = d if isinstance(d, date) else date.fromisoformat(str(d)[:10]) if d else None
-    for field, label in [("title", "titre"), ("summary", "résumé"), ("category", "catégorie")]:
+    for field, label in [("title", "titre"), ("summary", "résumé")]:
         if not str(meta.get(field) or "").strip():
-            errors.append(f"{f.name} : {label} manquant")
-    if not d:
-        errors.append(f"{f.name} : date manquante")
+            errs.append(f"{f.name} : {label} manquant")
     if meta.get("category") and meta["category"] not in CATEGORIES:
-        errors.append(f"{f.name} : catégorie inconnue « {meta['category']} »")
+        errs.append(f"{f.name} : catégorie inconnue « {meta['category']} »")
     if meta.get("image") and not str(meta.get("image_alt") or "").strip():
-        errors.append(f"{f.name} : l'image principale n'a pas de texte alternatif")
+        errs.append(f"{f.name} : l'image principale n'a pas de texte alternatif")
     for g in meta.get("gallery") or []:
         if g and g.get("src") and not str(g.get("alt") or "").strip():
-            errors.append(f"{f.name} : une image complémentaire n'a pas de texte alternatif")
+            errs.append(f"{f.name} : une image complémentaire n'a pas de texte alternatif")
     author, updated = git_history(f)
-    articles.append({**meta, "file": f.name, "slug": slug, "date": d or date.today(), "body": body,
-                     "author": str(meta.get("author") or author or "Association Green IT"),
-                     "updated": updated if updated and d and updated > d else None})
-    ARTICLE_BY_SLUG[slug] = slug
+    a = {**meta, "file": f.name, "slug": slug, "date": d or date.today(), "body": body,
+         "title": str(meta.get("title") or "(sans titre)"), "summary": str(meta.get("summary") or ""),
+         "category": meta.get("category") if meta.get("category") in CATEGORIES else "",
+         "author": str(meta.get("author") or author or "Association Green IT"),
+         "updated": updated if updated and d and updated > d else None}
+    if published:
+        articles.append(a)
+        ARTICLE_BY_SLUG[slug] = slug
+    else:
+        previews.append(a)
 articles.sort(key=lambda a: (a["date"], a["file"]), reverse=True)
+
+
+def tag(a):
+    return f'<span class="tag">{html.escape(a["category"])}</span>' if a["category"] else ""
 
 
 def news_item(a, prefix, h="h3", summary=True):
     p = f'\n            <p>{html.escape(str(a["summary"]).strip())}</p>' if summary else ""
-    return f'''          <li class="news">
-            <p class="news__meta"><time datetime="{a["date"].isoformat()}">{fr_date(a["date"])}</time><span class="tag">{html.escape(a["category"])}</span></p>
+    cat = html.escape(a["category"] or NO_CAT)
+    return f'''          <li class="news" data-cat="{cat}" data-year="{a["date"].year}" data-date="{a["date"].isoformat()}">
+            <p class="news__meta"><time datetime="{a["date"].isoformat()}">{fr_date(a["date"])}</time>{tag(a)}</p>
             <{h}><a href="{prefix}actualites/{a["slug"]}.html">{html.escape(a["title"])}</a></{h}>{p}
           </li>'''
 
@@ -324,24 +350,28 @@ for src in sorted((root/"src/pages").glob("*.html")):
     m = re.search(r"<!--NEWSLIST:(\d+)-->", text)
     if m:   # dernières actualités (accueil)
         text = text.replace(m.group(0), newslist(articles[:int(m.group(1))], "", summary=False))
-    if "<!--NEWSLIST:all-->" in text:   # liste paginée (actualités)
-        pages = [articles[i:i + PER_PAGE] for i in range(0, max(len(articles), 1), PER_PAGE)]
-        for n, chunk in enumerate(pages, 1):
-            out = meta["out"] if n == 1 else meta["out"].replace(".html", f"-{n}.html")
-            nav = []
-            if n > 1:
-                nav.append(f'<a class="btn btn--outline" href="{meta["out"] if n == 2 else meta["out"].replace(".html", f"-{n - 1}.html")}">Articles plus récents</a>')
-            if n < len(pages):
-                nav.append(f'<a class="btn btn--outline" href="{meta["out"].replace(".html", f"-{n + 1}.html")}">Articles plus anciens</a>')
-            page_text = (text.replace("<!--NEWSLIST:all-->", newslist(chunk, ""))
-                             .replace("<!--NEWSCOUNT-->", f"{len(articles)} articles" + (f", page {n} sur {len(pages)}" if len(pages) > 1 else ""))
-                             .replace("<!--NEWSNAV-->", f'<p class="pager">{"".join(nav)}</p>' if nav else ""))
-            page_text, _ = finish(page_text, meta, "", src.name)
-            (root/out).write_text(page_text, encoding="utf-8")
+    if "<!--NEWSLIST:all-->" in text:   # liste complète, avec filtres (catégorie, année, ordre)
+        cats = [c for c in CATEGORIES if any(a["category"] == c for a in articles)]
+        if any(not a["category"] for a in articles):
+            cats.append(NO_CAT)
+        years = sorted({a["date"].year for a in articles}, reverse=True)
+        opt = lambda v, lbl=None: f'<option value="{html.escape(str(v))}">{html.escape(str(lbl or v))}</option>'
+        filters = f'''<form class="filters" id="filtres" hidden aria-label="Filtrer les articles">
+          <p class="filters__field"><label for="f-cat">Catégorie</label><select id="f-cat"><option value="">Toutes</option>{"".join(opt(c) for c in cats)}</select></p>
+          <p class="filters__field"><label for="f-year">Année</label><select id="f-year"><option value="">Toutes</option>{"".join(opt(y) for y in years)}</select></p>
+          <p class="filters__field"><label for="f-order">Ordre</label><select id="f-order"><option value="desc">Plus récents d'abord</option><option value="asc">Plus anciens d'abord</option></select></p>
+        </form>
+        <p class="filters__count" id="f-count" role="status">{len(articles)} articles</p>'''
+        script = """<script>(()=>{const f=document.getElementById('filtres'),l=document.querySelector('#liste .newslist'),n=document.getElementById('f-count');if(!f||!l)return;f.hidden=false;const c=f.querySelector('#f-cat'),y=f.querySelector('#f-year'),o=f.querySelector('#f-order'),it=[...l.children];function u(){let k=0;const s=[...it].sort((a,b)=>o.value==='asc'?a.dataset.date.localeCompare(b.dataset.date):b.dataset.date.localeCompare(a.dataset.date));s.forEach(e=>{const v=(!c.value||e.dataset.cat===c.value)&&(!y.value||e.dataset.year===y.value);e.hidden=!v;if(v)k++;l.appendChild(e)});n.textContent=k?k+(k>1?' articles':' article'):'Aucun article pour ces critères'}f.addEventListener('change',u);f.addEventListener('submit',e=>e.preventDefault())})()</script>"""
+        text = (text.replace("<!--NEWSLIST:all-->", filters + "\n        " + newslist(articles, ""))
+                    .replace("<!--NEWSCOUNT-->", f"{len(articles)} articles")
+                    .replace("<!--NEWSNAV-->", "")
+                    .replace("</body>", script + "\n</body>"))
         for old in root.glob(meta["out"].replace(".html", "-*.html")):
-            if int(re.search(r"-(\d+)\.html$", old.name).group(1)) > len(pages):
-                old.unlink()
-        print(f"{meta['out']} : {len(pages)} page(s), {len(articles)} articles")
+            old.unlink()   # anciennes pages de pagination
+        text, _ = finish(text, meta, "", src.name)
+        (root/meta["out"]).write_text(text, encoding="utf-8")
+        print(f"{meta['out']} : {len(articles)} articles, filtres {cats} {years}")
         continue
     text, n_icons = finish(text, meta, "", src.name)
     (root/meta["out"]).write_text(text, encoding="utf-8")
@@ -349,12 +379,16 @@ for src in sorted((root/"src/pages").glob("*.html")):
 
 # ---------------------------------------------------------------- pages article
 tpl = (root/"src/templates/article.html").read_text(encoding="utf-8")
-outdir = root/"actualites"
-if outdir.exists():
-    shutil.rmtree(outdir)
+outdir, prevdir = root/"actualites", root/"apercu"
+for d_ in (outdir, prevdir):
+    if d_.exists():
+        shutil.rmtree(d_)
 outdir.mkdir()
+if previews:
+    prevdir.mkdir()
 P = "../"
-for i, a in enumerate(articles):
+for a in articles + previews:
+    preview = a in previews
     where = a["file"]
     hero = ""
     if a.get("image"):
@@ -374,7 +408,7 @@ for i, a in enumerate(articles):
                .replace("{{description}}", html.escape(str(a["summary"]).strip()))
                .replace("{{date_iso}}", a["date"].isoformat())
                .replace("{{date}}", fr_date(a["date"]))
-               .replace("{{category}}", html.escape(a["category"]))
+               .replace("{{category}}", tag(a))
                .replace("{{summary}}", html.escape(str(a["summary"]).strip()))
                .replace("{{image}}", hero)
                .replace("{{body}}", markdown(a["body"], P, where))
@@ -383,11 +417,14 @@ for i, a in enumerate(articles):
                .replace("{{author}}", html.escape(a["author"]))
                .replace("{{sources}}", src_html)
                .replace("{{related}}", newslist(others, P, summary=False)))
+    if preview:
+        text = (text.replace('<meta name="robots" content="noai, noimageai">', '<meta name="robots" content="noindex, nofollow, noai, noimageai">')
+                    .replace('<main id="main">', '<main id="main">\n  <p class="wrap preview-banner" role="note"><strong>Aperçu</strong> : cet article n\'est pas publié. Cette page n\'est pas référencée, ne la diffusez pas.</p>', 1))
     text, _ = finish(text, {"section": "actus", "page": "article"}, P, where)
-    (outdir/f"{a['slug']}.html").write_text(text, encoding="utf-8")
+    (prevdir/f"{a['apercu_token']}.html" if preview else outdir/f"{a['slug']}.html").write_text(text, encoding="utf-8")
     if len(a["title"]) > 70:
         print(f"  avertissement : titre de plus de 70 caractères ({where})")
-print(f"actualites/ : {len(articles)} articles")
+print(f"actualites/ : {len(articles)} articles ; apercu/ : {len(previews)} brouillon(s)")
 print(f"site.css {len(css)} o")
 
 if errors:

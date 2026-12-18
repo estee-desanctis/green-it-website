@@ -1,6 +1,9 @@
 # Éditeur d'articles de greenit.eco : Pages CMS (https://app.pagescms.org)
 # Documentation : https://pagescms.org/docs/configuration/
 #
+# Publication : boutons « Publier », « Programmer la publication », « Aperçu sur le site »
+# et « Repasser en brouillon » (actions → .github/workflows/publier.yml → outils/articles.py).
+#
 # Les membres sont invités par e-mail (menu « Collaborators ») : pas de compte GitHub à créer.
 # Chaque enregistrement est signé du nom du membre (commit.identity: user) ; le site affiche
 # « Écrit par … » et la date de dernière modification à partir de cet historique.
@@ -34,21 +37,68 @@ content:
       label: Nouvel article
     view:
       primary: title
-      fields: [title, statut, date, category]
+      fields: [title, statut, date, category, lien]
       sort: [date, title, statut]
-      search: [statut, title, category]
-      # Liste ouverte sur les brouillons ; effacer la recherche affiche tout,
-      # taper « Publié » n'affiche que les articles en ligne.
-      default: { sort: date, order: desc, search: Brouillon }
+      search: [title, statut, category]
+      default: { sort: date, order: desc }
+    actions:
+      - name: publier
+        label: Publier
+        scope: entry
+        workflow: publier.yml
+        confirm:
+          title: Publier l'article ?
+          message: "Enregistrez d'abord vos dernières modifications. L'article sera en ligne dans 2 à 3 minutes, daté d'aujourd'hui ; son adresse s'affichera dans le champ « Adresse sur le site »."
+          button: Publier
+      - name: programmer
+        label: Programmer la publication
+        scope: entry
+        workflow: publier.yml
+        fields:
+          - name: quand
+            label: "Date et heure de publication, heure de Paris (ex. 24/12/2026 09:30)"
+            type: text
+            required: true
+      - name: apercu
+        label: Aperçu sur le site
+        scope: entry
+        workflow: publier.yml
+        confirm:
+          title: Créer un aperçu ?
+          message: "Une page d'aperçu non référencée est créée en 2 à 3 minutes. Son adresse s'affiche dans le champ « Adresse de l'aperçu » (rechargez la page). Elle se met à jour à chaque enregistrement."
+          button: Créer l'aperçu
+      - name: depublier
+        label: Repasser en brouillon
+        scope: entry
+        workflow: publier.yml
+        confirm:
+          title: Retirer l'article du site ?
+          message: "L'article redevient un brouillon et disparaît du site dans 2 à 3 minutes. Vous pourrez le republier plus tard."
+          button: Repasser en brouillon
     fields:
       - name: statut
         label: Statut
         type: select
         default: Brouillon
-        required: true
-        description: "Un nouvel article est un brouillon : il est enregistré mais n'apparaît pas sur le site. Choisissez « Publié » quand il est prêt."
+        readonly: true
+        description: "Un article enregistré reste un brouillon. Pour le mettre en ligne, utilisez le bouton « Publier » ou « Programmer la publication » (menu des actions, en haut de l'article)."
         options:
-          values: [Brouillon, Publié]
+          values: [Brouillon, Programmé, Publié]
+      - name: lien
+        label: Adresse sur le site
+        type: string
+        readonly: true
+        description: "Remplie automatiquement à la publication : copiez-la pour vérifier l'article en ligne."
+      - name: apercu
+        label: Adresse de l'aperçu
+        type: string
+        readonly: true
+        description: "Remplie par le bouton « Aperçu sur le site ». Page non référencée, à ne pas diffuser."
+      - name: publication_programmee
+        label: Publication programmée le
+        type: string
+        readonly: true
+        description: "Date et heure (heure de Paris) choisies avec « Programmer la publication »."
       - name: title
         label: Titre
         type: string
@@ -59,13 +109,14 @@ content:
       - name: date
         label: Date de publication
         type: date
-        required: true
+        readonly: true
+        description: "Fixée automatiquement le jour de la publication."
         options:
           format: yyyy-MM-dd
       - name: category
         label: Catégorie
         type: select
-        required: true
+        description: "Facultative. Sans catégorie, l'article est classé « Sans catégorie »."
         options:
           values: [Évènement, Étude, Outil, Prise de parole]
       - name: summary
@@ -89,7 +140,7 @@ content:
       - name: body
         label: Texte
         type: rich-text
-        description: "Structurez avec des intertitres (Titre 2, puis 3, puis 4, dans l'ordre). Le texte d'un lien dit où il mène, jamais « cliquez ici ». Tapez / pour insérer un encadré coloré. Pour une vidéo, mettez un lien vers YouTube. Les images se placent dans « Images complémentaires », avec leur texte alternatif."
+        description: "Structurez avec des intertitres (Titre 2, puis 3, puis 4, dans l'ordre). Le texte d'un lien dit où il mène, jamais « cliquez ici ». Sélectionnez du texte pour le mettre en forme (gras, italique, lien) ; tapez / en début de ligne pour un titre, une liste, un tableau ou un encadré coloré. Pour une vidéo, mettez un lien vers YouTube. Les images se placent dans « Images complémentaires », avec leur texte alternatif."
         options:
           format: markdown
           media: false

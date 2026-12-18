@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/ia-mondiale-quels-impacts-webinaire-le-5-octobre-2026-a-17h15.html
 title: IA mondiale, quels impacts ? – Webinaire le 5 octobre 2026 à 17h15
 date: '2026-09-29'
 category: Évènement

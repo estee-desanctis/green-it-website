@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/lia-un-geant-energetique-et-environnemental-synthese-de-letude-green-it-2025.html
 title: 'L’IA, un géant énergétique : synthèse de l’étude Green IT 2025'
 date: '2025-10-21'
 category: Étude

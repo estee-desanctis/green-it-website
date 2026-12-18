@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/lepuisement-accelere-des-reserves-mondiales-de-metaux-un-defi-majeur-et-immediat-pour-notre-societe.html
 title: L’épuisement accéléré des réserves mondiales de métaux
 date: '2025-10-06'
 category: Étude

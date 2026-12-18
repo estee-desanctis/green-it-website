@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/frederique-bordage-interviendra-le-14-mars-au-universite-de-la-terre-2025.html
 title: Frédéric Bordage à l’Université de la Terre le 14 mars 2025
 date: '2025-01-07'
 category: Évènement

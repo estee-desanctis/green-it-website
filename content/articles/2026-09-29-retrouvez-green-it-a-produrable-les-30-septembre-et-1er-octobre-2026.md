@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/retrouvez-green-it-a-produrable-les-30-septembre-et-1er-octobre-2026.html
 title: Retrouvez Green IT à Produrable les 30 septembre et 1er octobre 2026
 date: '2026-09-29'
 category: Évènement

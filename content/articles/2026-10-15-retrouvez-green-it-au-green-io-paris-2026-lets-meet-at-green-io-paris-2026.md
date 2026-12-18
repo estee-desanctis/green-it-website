@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/retrouvez-green-it-au-green-io-paris-2026-lets-meet-at-green-io-paris-2026.html
 title: Retrouvez Green IT au Green IO Paris 2026
 date: '2026-10-15'
 category: Évènement

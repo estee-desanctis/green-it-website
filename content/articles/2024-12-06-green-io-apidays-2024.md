@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/green-io-apidays-2024.html
 title: Green IO – APIDays 2024 – Etude monde 2025
 date: '2024-12-06'
 category: Évènement

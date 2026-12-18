@@ -13,16 +13,18 @@ Site statique, accessible et écoconçu de l'association GreenIT, conforme à la
 | Nos études et essais | `nos-etudes-et-essais.html` | `src/pages/…` |
 | Ressources complémentaires | `ressources-complementaires.html` | `src/pages/…` |
 | Foire aux questions | `foire-aux-questions.html` | `src/pages/…` |
-| Actualités (liste paginée, 20 par page) | `actualites.html`, `actualites-2.html`… | `src/pages/actualites.html` + articles |
+| Actualités (liste complète, filtres par catégorie, année et ordre) | `actualites.html` | `src/pages/actualites.html` + articles |
+| Nous rejoindre | `nous-rejoindre.html` | `src/pages/nous-rejoindre.html` |
 | Chaque article | `actualites/<slug>.html` | `content/articles/AAAA-MM-JJ-<slug>.md` |
 | Contact | `contact.html` | `src/pages/contact.html` |
 
-« Nous rejoindre », les mentions légales, le registre des donations, la déclaration environnementale, le plan du site et le détail des études pointent encore vers greenit.eco.
+Les mentions légales, le registre des donations, la déclaration environnementale, le plan du site et le détail des études pointent encore vers greenit.eco.
 
 ## Structure
 
 - `content/articles/` : un fichier Markdown par article (en-tête YAML : statut, titre, date, catégorie, résumé, image, texte alternatif, images complémentaires, sources)
-- `.pages.yml` : configuration de l'éditeur Pages CMS (champs, statut Brouillon / Publié, encadrés colorés, images)
+- `.pages.yml` : configuration de l'éditeur Pages CMS (champs, encadrés colorés, images, boutons Publier / Programmer / Aperçu / Repasser en brouillon)
+- `outils/articles.py` : effets de ces boutons et publication des articles programmés (lancé par GitHub Actions)
 - `content/auteurs.yml` : nom affiché sous « Écrit par » pour chaque compte
 - `src/pages/` : contenu de chaque page (1re ligne : section, page et fichier de sortie)
 - `src/templates/article.html` : gabarit d'un article
@@ -45,7 +47,7 @@ L'auteur (« Écrit par ») et la date de dernière modification de chaque artic
 - sur GitHub Pages : réglage à faire une fois dans **Settings > Pages > Source : GitHub Actions** ;
 - chez Infomaniak, si les secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (et éventuellement `FTP_DIR`) sont renseignés dans **Settings > Secrets and variables > Actions**.
 
-Les articles au statut « Brouillon » ne sont pas publiés. Si un article est incomplet (titre, résumé, catégorie ou texte alternatif manquant), la construction échoue et l'ancienne version reste en ligne.
+Seuls les articles au statut « Publié » (ou « Programmé » dont l'heure est passée) sont mis en ligne ; un brouillon avec aperçu est généré dans `apercu/<jeton>.html` (non référencé). Le workflow tourne aussi toutes les 15 minutes pour publier les articles programmés. GitHub suspend les workflows programmés d'un dépôt sans activité depuis 60 jours : il suffit alors de les réactiver dans l'onglet Actions. Si un article est incomplet (titre, résumé, catégorie ou texte alternatif manquant), la construction échoue et l'ancienne version reste en ligne.
 
 ## Travailler en local
 

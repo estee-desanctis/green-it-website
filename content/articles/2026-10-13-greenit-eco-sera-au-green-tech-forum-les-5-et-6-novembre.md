@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/greenit-eco-sera-au-green-tech-forum-les-5-et-6-novembre.html
 title: GreenIT.ECO sera au GreenTech Forum les 5 et 6 novembre 2026
 date: '2026-10-13'
 category: Évènement

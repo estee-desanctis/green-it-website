@@ -1,5 +1,7 @@
-# Reconstruit et publie le site à chaque modification de la branche main
-# (articles enregistrés depuis Pages CMS compris).
+# Construit et publie le site :
+# - à chaque modification de la branche main (articles enregistrés depuis Pages CMS compris) ;
+# - quand on clique sur « Publier », « Programmer », « Repasser en brouillon » ou « Aperçu » dans Pages CMS ;
+# - toutes les 15 minutes, s'il y a un article programmé dont l'heure est passée.
 # Réglage GitHub requis une fois : Settings > Pages > Source : « GitHub Actions ».
 name: Publier le site
 
@@ -7,43 +9,87 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      payload:
+        description: "Données envoyées par Pages CMS"
+        required: false
+        default: "{}"
+  schedule:
+    - cron: "7,22,37,52 * * * *"
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://estee-desanctis.github.io/green-it-website/
+  SITE_TZ: Europe/Paris
 
 jobs:
   construire:
     runs-on: ubuntu-latest
+    outputs:
+      publier: ${{ steps.besoin.outputs.publier }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0   # historique complet : auteur et date de mise à jour des articles
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Générer les pages
+      - run: pip install pyyaml pillow
+
+      - name: Appliquer l'action demandée dans Pages CMS
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PAYLOAD: ${{ inputs.payload }}
+        run: python outils/articles.py action
+
+      - name: Publier les articles programmés
+        if: github.event_name == 'schedule'
+        run: python outils/articles.py programmes
+
+      - name: Enregistrer le changement d'état
+        id: besoin
         run: |
-          pip install pyyaml pillow
-          python build.py
+          if [ -n "$(git status --porcelain content/)" ]; then
+            git config user.name "Publication automatique"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add content/
+            git commit -q -m "Article : changement d'état [technique]"
+            git push -q origin HEAD:main
+            echo "publier=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "publier=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publier=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Générer les pages
+        if: steps.besoin.outputs.publier == 'true'
+        run: python build.py
       - name: Rassembler les fichiers publiés
+        if: steps.besoin.outputs.publier == 'true'
         run: |
           mkdir _site
           cp -r *.html actualites assets .htaccess _site/
+          [ -d apercu ] && cp -r apercu _site/
           mkdir _site/css && cp css/site.css _site/css/
       - uses: actions/upload-pages-artifact@v3
+        if: steps.besoin.outputs.publier == 'true'
         with:
           path: _site
       # Envoi chez Infomaniak (facultatif) : il ne s'active que si les secrets
       # FTP_SERVER, FTP_USERNAME et FTP_PASSWORD sont renseignés dans
       # Settings > Secrets and variables > Actions.
       - name: Envoyer chez Infomaniak (FTP)
-        if: env.FTP_SERVER != ''
+        if: steps.besoin.outputs.publier == 'true' && env.FTP_SERVER != ''
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -57,6 +103,7 @@ jobs:
 
   publier:
     needs: construire
+    if: needs.construire.outputs.publier == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

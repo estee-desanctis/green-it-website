@@ -1,4 +1,6 @@
 ---
+statut: Publié
+lien: https://estee-desanctis.github.io/green-it-website/actualites/metaux-quels-enjeux-webinaire-de-lassociation-green-it.html
 title: 'Métaux : quels enjeux ? – Webinaire le 16 octobre 2026 à 12h'
 date: '2026-09-29'
 category: Évènement

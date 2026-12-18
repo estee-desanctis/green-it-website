@@ -1,0 +1,138 @@
+"""Actions sur les articles, lancées par GitHub Actions.
+
+  python outils/articles.py action      # bouton Pages CMS (variable PAYLOAD : JSON envoyé par Pages CMS)
+  python outils/articles.py programmes  # publie les articles programmés dont l'heure est passée
+
+Modifie l'en-tête YAML des fichiers content/articles/*.md. Le commit est fait par le workflow.
+Les erreurs sont écrites en clair : elles s'affichent dans le suivi de l'action, dans Pages CMS.
+"""
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import json
+import os
+import re
+import secrets
+import sys
+
+import yaml
+
+root = Path(__file__).resolve().parent.parent
+TZ = ZoneInfo(os.environ.get("SITE_TZ", "Europe/Paris"))
+SITE_URL = os.environ.get("SITE_URL", "https://estee-desanctis.github.io/green-it-website/").rstrip("/") + "/"
+
+
+def fail(msg):
+    print(f"::error::{msg}")
+    sys.exit(1)
+
+
+def read(path):
+    raw = path.read_text(encoding="utf-8")
+    m = re.match(r"---\n(.*?)\n---\n?(.*)", raw, re.S)
+    if not m:
+        fail(f"{path.name} : en-tête de l'article illisible.")
+    return yaml.safe_load(m.group(1)) or {}, m.group(2)
+
+
+def write(path, meta, body):
+    head = yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=1000)
+    path.write_text(f"---\n{head}---\n{body}", encoding="utf-8")
+
+
+def slug(path):
+    return re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
+
+
+def check_complete(meta, name):
+    missing = [label for key, label in [("title", "le titre"), ("summary", "le résumé")] if not str(meta.get(key) or "").strip()]
+    if meta.get("image") and not str(meta.get("image_alt") or "").strip():
+        missing.append("le texte alternatif de l'image principale")
+    if missing:
+        fail(f"« {meta.get('title') or name} » ne peut pas être publié : il manque {', '.join(missing)}.")
+
+
+def publish(meta, path, when):
+    meta["statut"] = "Publié"
+    meta["date"] = when.strftime("%Y-%m-%d")
+    meta.pop("publication_programmee", None)
+    meta.pop("apercu", None)
+    meta.pop("apercu_token", None)
+    meta["lien"] = f"{SITE_URL}actualites/{slug(path)}.html"
+
+
+def parse_when(text):
+    text = (text or "").strip()
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(?:à\s+)?(\d{1,2})[h:](\d{2})?)?", text)
+    if not m:
+        fail(f"Date « {text} » non comprise. Écrivez-la ainsi : 24/12/2026 09:30")
+    d, mo, y, h, mi = m.groups()
+    try:
+        return datetime(int(y), int(mo), int(d), int(h or 9), int(mi or 0), tzinfo=TZ)
+    except ValueError:
+        fail(f"La date « {text} » n'existe pas.")
+
+
+def action():
+    payload = json.loads(os.environ.get("PAYLOAD") or "{}")
+    name = payload.get("action", {}).get("name") if isinstance(payload.get("action"), dict) else payload.get("action")
+    ref = str((payload.get("repository") or {}).get("ref") or "main").replace("refs/heads/", "")
+    if ref != "main":
+        fail(f"Les boutons de publication ne fonctionnent que sur la branche main (vous êtes sur « {ref} », un bac à sable).")
+    ctx = payload.get("context") or {}
+    rel = ctx.get("path") or ""
+    path = (root/rel).resolve()
+    if not rel.endswith(".md") or root/"content/articles" not in path.parents or not path.exists():
+        fail("Cette action se lance depuis un article enregistré.")
+    meta, body = read(path)
+    now = datetime.now(TZ)
+    if name == "publier":
+        check_complete(meta, path.name)
+        publish(meta, path, now)
+        msg = f"« {meta['title']} » est publié. Il sera en ligne dans 2 à 3 minutes : {meta['lien']}"
+    elif name == "programmer":
+        when = parse_when((payload.get("inputs") or {}).get("quand"))
+        if when <= now:
+            fail(f"La date choisie ({when:%d/%m/%Y %H:%M}) est passée : choisissez une date à venir.")
+        check_complete(meta, path.name)
+        meta["statut"] = "Programmé"
+        meta["publication_programmee"] = when.strftime("%Y-%m-%d %H:%M")
+        meta["date"] = when.strftime("%Y-%m-%d")
+        meta.pop("lien", None)
+        msg = f"« {meta['title']} » sera publié le {when:%d/%m/%Y à %H:%M} (heure de {TZ.key.split('/')[-1]})."
+    elif name == "depublier":
+        meta["statut"] = "Brouillon"
+        meta.pop("publication_programmee", None)
+        meta.pop("lien", None)
+        msg = f"« {meta.get('title')} » est repassé en brouillon et retiré du site."
+    elif name == "apercu":
+        if meta.get("statut") == "Publié":
+            fail(f"« {meta.get('title')} » est déjà publié : il est visible à l'adresse {meta.get('lien')}")
+        meta.setdefault("apercu_token", secrets.token_hex(8))
+        meta["apercu"] = f"{SITE_URL}apercu/{meta['apercu_token']}.html"
+        msg = f"Aperçu prêt dans 2 à 3 minutes (adresse non référencée, à ne pas diffuser) : {meta['apercu']}"
+    else:
+        fail(f"Action inconnue : {name}")
+    write(path, meta, body)
+    print(msg)
+    with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a", encoding="utf-8") as f:
+        f.write(msg + "\n")
+
+
+def programmes():
+    now = datetime.now(TZ)
+    done = []
+    for path in sorted((root/"content/articles").glob("*.md")):
+        meta, body = read(path)
+        if meta.get("statut") != "Programmé":
+            continue
+        when = datetime.strptime(str(meta.get("publication_programmee")), "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+        if when <= now:
+            publish(meta, path, when)
+            write(path, meta, body)
+            done.append(meta["title"])
+    print("Publiés : " + ", ".join(done) if done else "Aucun article à publier.")
+
+
+if __name__ == "__main__":
+    {"action": action, "programmes": programmes}[sys.argv[1]]()

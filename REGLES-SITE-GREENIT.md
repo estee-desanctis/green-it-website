@@ -23,11 +23,12 @@ Ce document est la référence pour toute nouvelle page, modification ou relectu
 | Nos études et essais | `nos-etudes-et-essais.html` |
 | Ressources complémentaires | `ressources-complementaires.html` |
 | Foire aux questions | `foire-aux-questions.html` |
-| Actualités (liste paginée) | `actualites.html` |
+| Actualités (liste avec filtres) | `actualites.html` |
 | Chaque article | `actualites/<slug>.html` |
+| Nous rejoindre | `nous-rejoindre.html` |
 | Contact | `contact.html` |
 
-Les pages suivantes renvoient encore vers greenit.eco : le détail de chaque étude, « Nous rejoindre », les mentions légales, le registre des donations, la déclaration environnementale et le plan du site.
+Les pages suivantes renvoient encore vers greenit.eco : le détail de chaque étude, les mentions légales, le registre des donations, la déclaration environnementale et le plan du site.
 
 ## 3. Fonctionnement technique
 
@@ -123,12 +124,21 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
 ## 8. Articles (blog)
 
 - **Choix fait** : l'éditeur en ligne **Pages CMS** (app.pagescms.org), branché sur le dépôt GitHub, configuré dans `.pages.yml`. On a d'abord essayé Sveltia CMS, puis abandonné parce qu'il demandait un compte GitHub à chaque rédacteur. Pas de WordPress, pas de base de données, pas de serveur PHP.
+- **Bac à sable** : la branche `essai` sert à tester l'éditeur. Elle n'est jamais publiée, et les actions refusent d'y tourner (le workflow travaille toujours sur `main`).
 - **Comptes** :
   - les membres sont invités par e-mail dans « Collaborators » et se connectent avec cette adresse, sans compte GitHub ni mot de passe partagé ;
   - l'administration (configuration, invitations) est réservée aux comptes GitHub qui ont accès au dépôt (Estée) ;
   - `commit.identity: user` : chaque enregistrement porte le nom et l'e-mail du rédacteur.
 - **Un article** = `content/articles/AAAA-MM-JJ-<slug>.md`, avec un en-tête YAML puis le texte en Markdown. Champs de l'en-tête : `statut` (Brouillon / Publié), `title`, `date`, `category`, `summary`, `image`, `image_alt`, `gallery` (`src`, `alt`, `caption`), `sources` (`title`, `url`), `legacy_url`. `settings.content.merge` garde les champs que l'éditeur n'affiche pas.
-- **Brouillons** : un nouvel article est au statut « Brouillon » par défaut. La liste de l'éditeur s'ouvre sur la recherche « Brouillon » ; Pages CMS n'a pas de filtre, la recherche en tient lieu. Un ancien article sans `statut` est publié, sauf si `draft: true`.
+- **Publication** (choix d'Estée) : l'enregistrement crée toujours un brouillon. Le `statut` (Brouillon / Programmé / Publié) et la `date` sont en lecture seule dans l'éditeur. Quatre boutons d'action Pages CMS sur chaque article lancent `.github/workflows/publier.yml`, qui appelle `outils/articles.py` :
+  - **Publier** : statut Publié, date du jour, champ `lien` rempli avec l'adresse sur le site ;
+  - **Programmer la publication** : date et heure à venir saisies en `JJ/MM/AAAA HH:MM`, heure de Paris ; statut Programmé, `publication_programmee` ; une tâche toutes les 15 minutes publie les articles dont l'heure est passée ;
+  - **Aperçu sur le site** : page non référencée `apercu/<jeton>.html`, adresse dans le champ `apercu`, mise à jour à chaque enregistrement ;
+  - **Repasser en brouillon** : retire l'article du site.
+  Un article sans `statut` n'est jamais publié. Un brouillon incomplet ne bloque pas la publication du reste du site. Les commits de ces actions sont marqués `[technique]`, ils ne changent donc pas la date « Mis à jour le ».
+- **Liste des articles dans l'éditeur** : colonnes titre, statut, date, catégorie, adresse sur le site. Pages CMS n'a ni filtre ni bouton pour effacer la recherche, ni lien cliquable : l'adresse s'affiche en texte, à copier.
+- **Catégorie facultative** : sans catégorie, l'article est rangé dans « Sans catégorie ».
+- **Page Actualités** : la liste complète, sans pagination, avec des filtres par catégorie (dont « Sans catégorie »), par année et par ordre (plus récents d'abord par défaut). Les filtres tiennent en environ 0,7 Ko de JavaScript ; sans JavaScript, la liste reste complète.
 - **Éditeur de texte** :
   - texte riche enregistré en Markdown ;
   - encadrés colorés insérés avec `/` (blocs `:::encadre vert|gris|noir … :::`, préservés tels quels) ;
@@ -143,7 +153,7 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
   - noms lisibles dans `content/auteurs.yml` ; les comptes techniques s'affichent « Association Green IT ».
 - **Pages générées** :
   - chaque article dans `actualites/<slug>.html` ;
-  - la liste des actualités, paginée par 20 ;
+  - la liste complète des actualités, avec filtres ;
   - les 4 derniers articles sur l'accueil.
 - **Publication** : `.github/workflows/publier.yml` (historique Git complet) construit le site à chaque modification de `main` et le publie sur GitHub Pages. Il l'envoie aussi chez Infomaniak en FTPS si les secrets `FTP_*` sont renseignés. Les fichiers générés ne sont pas versionnés.
 - **Reprise de l'existant** : les 16 actualités de WordPress ont été converties. Les slugs d'origine sont conservés pour les redirections, les images sont en WebP avec des textes alternatifs réécrits, 6 titres trop longs ont été raccourcis.
