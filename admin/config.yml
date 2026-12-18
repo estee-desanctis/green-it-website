@@ -46,8 +46,26 @@ collections:
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     summary: "{{date}} · {{title}}"
     sortable_fields: [date, title, category]
+    # Bascule « Brouillons / Publiés » au-dessus de la liste ; les brouillons s'affichent par défaut.
+    view_filters:
+      default: brouillons
+      filters:
+        - name: brouillons
+          label: Brouillons
+          field: draft
+          pattern: true
+        - name: publies
+          label: Publiés
+          field: draft
+          not_in: [true]
     preview_path: "actualites/{{slug}}.html"
     fields:
+      - name: draft
+        label: Brouillon (non publié)
+        widget: boolean
+        required: false
+        default: true
+        hint: "Un nouvel article est un brouillon : il est enregistré mais n'apparaît pas sur le site. Décochez cette case pour le publier."
       - name: title
         label: Titre
         widget: string
@@ -107,8 +125,3 @@ collections:
       - name: legacy_url
         label: Ancienne adresse sur greenit.eco
         widget: hidden
-      - name: draft
-        label: Brouillon (non publié)
-        widget: boolean
-        required: false
-        default: false

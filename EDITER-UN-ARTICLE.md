@@ -18,7 +18,7 @@ Ne partagez jamais votre clé. Si elle a été copiée ailleurs par erreur, supp
 
 ## Écrire un article
 
-Dans l'éditeur, ouvrez **Articles** puis **New article** (Nouvel article). Remplissez :
+Dans l'éditeur, ouvrez **Articles**. La liste affiche d'abord les **brouillons** ; le filtre au-dessus de la liste permet de basculer vers les articles **publiés**. Cliquez sur **New article** (Nouvel article) et remplissez :
 
 | Champ | Règle |
 |---|---|
@@ -30,9 +30,9 @@ Dans l'éditeur, ouvrez **Articles** puis **New article** (Nouvel article). Remp
 | Texte alternatif | Obligatoire si vous mettez une image : décrivez ce qu'elle montre ou ce qu'elle apprend. |
 | Texte | Structuré par des intertitres (Titre 2, puis Titre 3). |
 | Sources | Facultatives : titre et adresse de chaque étude, article ou donnée citée. |
-| Brouillon | Cochée, l'article est enregistré mais pas publié. |
+| Brouillon | Cochée d'office : un nouvel article est enregistré sans être publié. Décochez-la quand l'article est prêt. |
 
-Cliquez sur **Save** (Enregistrer). Le site se met à jour tout seul quelques minutes plus tard.
+Cliquez sur **Save** (Enregistrer) aussi souvent que vous voulez : tant que la case Brouillon est cochée, rien n'apparaît sur le site. Pour publier, décochez Brouillon puis enregistrez : le site se met à jour tout seul 2 à 3 minutes plus tard.
 
 ## Bonnes pratiques (accessibilité et sobriété)
 

@@ -141,6 +141,7 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
   - les 4 derniers articles sur l'accueil.
 - **Publication** : `.github/workflows/publier.yml` construit le site à chaque modification de `main` et le publie sur GitHub Pages (réglage Pages sur « GitHub Actions »). Il l'envoie aussi chez Infomaniak en FTPS si les secrets `FTP_*` sont renseignés. Les fichiers générés ne sont pas versionnés.
 - **Enregistrer = publier** : chaque enregistrement dans l'éditeur crée un commit sur `main`, et le site se met à jour en 2 à 3 minutes. Sauf si la case Brouillon est cochée.
+- **Brouillons** : un nouvel article est un brouillon par défaut (`draft: true`). La liste de l'éditeur s'ouvre sur les brouillons, avec un filtre pour passer aux articles publiés (`draft` absent ou `false`). Le champ Brouillon est le premier du formulaire.
 - **Connexion des rédacteurs** : clé GitHub « fine-grained » avec le droit Contents en lecture et écriture, ou le service Sveltia CMS Authenticator. Pour avoir plusieurs rédacteurs, il faut transférer le dépôt dans une organisation GitHub de l'association. La procédure est dans `EDITER-UN-ARTICLE.md`.
 - **Reprise de l'existant** : les 16 actualités de WordPress ont été converties.
   - Les slugs d'origine sont conservés, pour pouvoir rediriger `greenit.eco/<slug>/` vers `actualites/<slug>.html`.
