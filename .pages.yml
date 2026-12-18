@@ -1,0 +1,150 @@
+# Éditeur d'articles de greenit.eco : Pages CMS (https://app.pagescms.org)
+# Documentation : https://pagescms.org/docs/configuration/
+#
+# Les membres sont invités par e-mail (menu « Collaborators ») : pas de compte GitHub à créer.
+# Chaque enregistrement est signé du nom du membre (commit.identity: user) ; le site affiche
+# « Écrit par … » et la date de dernière modification à partir de cet historique.
+
+settings:
+  content:
+    merge: true          # garde les champs que l'éditeur ne montre pas (legacy_url…)
+  commit:
+    identity: user
+    templates:
+      create: "Article : création de {filename} par {userName}"
+      update: "Article : modification de {filename} par {userName}"
+      delete: "Article : suppression de {filename} par {userName}"
+      rename: "Article : {oldFilename} renommé en {newFilename} par {userName}"
+
+media:
+  - name: images
+    input: assets/img/articles
+    output: /assets/img/articles
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 5MB
+
+content:
+  - name: articles
+    label: Articles
+    type: collection
+    path: content/articles
+    filename: "{year}-{month}-{day}-{primary}.md"
+    create:
+      label: Nouvel article
+    view:
+      primary: title
+      fields: [title, statut, date, category]
+      sort: [date, title, statut]
+      search: [statut, title, category]
+      # Liste ouverte sur les brouillons ; effacer la recherche affiche tout,
+      # taper « Publié » n'affiche que les articles en ligne.
+      default: { sort: date, order: desc, search: Brouillon }
+    fields:
+      - name: statut
+        label: Statut
+        type: select
+        default: Brouillon
+        required: true
+        description: "Un nouvel article est un brouillon : il est enregistré mais n'apparaît pas sur le site. Choisissez « Publié » quand il est prêt."
+        options:
+          values: [Brouillon, Publié]
+      - name: title
+        label: Titre
+        type: string
+        required: true
+        description: "70 caractères au maximum. Dites l'essentiel : de quoi parle l'article ?"
+        options:
+          maxlength: 70
+      - name: date
+        label: Date de publication
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: category
+        label: Catégorie
+        type: select
+        required: true
+        options:
+          values: [Évènement, Étude, Outil, Prise de parole]
+      - name: summary
+        label: Résumé
+        type: text
+        required: true
+        description: "Deux lignes (220 caractères au maximum). Il apparaît sous le titre et dans la liste des actualités."
+        pattern:
+          regex: '^[\s\S]{20,220}$'
+          message: "Le résumé doit faire entre 20 et 220 caractères."
+      - name: image
+        label: Image principale
+        type: image
+        description: "Facultative. Elle est convertie en WebP et réduite automatiquement à la publication. Évitez les visuels chargés de texte."
+        options:
+          media: images
+      - name: image_alt
+        label: Texte alternatif de l'image principale
+        type: string
+        description: "Obligatoire si vous ajoutez une image : décrivez ce qu'elle montre ou ce qu'elle apprend (ex. « Graphique : … passe de 5 % à 20 % entre 2020 et 2030 »). Sans lui, l'article n'est pas publié."
+      - name: body
+        label: Texte
+        type: rich-text
+        description: "Structurez avec des intertitres (Titre 2, puis 3, puis 4, dans l'ordre). Le texte d'un lien dit où il mène, jamais « cliquez ici ». Tapez / pour insérer un encadré coloré. Pour une vidéo, mettez un lien vers YouTube. Les images se placent dans « Images complémentaires », avec leur texte alternatif."
+        options:
+          format: markdown
+          media: false
+          preserve:
+            - { start: ':::encadre', end: ':::' }
+          snippets:
+            - label: Encadré vert (à retenir)
+              source: |
+                :::encadre vert
+                Votre texte à retenir.
+                :::
+            - label: Encadré gris (aparté)
+              source: |
+                :::encadre gris
+                Votre aparté.
+                :::
+            - label: Encadré noir (chiffre clé)
+              source: |
+                :::encadre noir
+                **80 %** de… (votre chiffre clé)
+                :::
+      - name: gallery
+        label: Images complémentaires
+        type: object
+        list: true
+        description: "Affichées après le texte. Une ou deux suffisent."
+        fields:
+          - name: src
+            label: Image
+            type: image
+            required: true
+            options:
+              media: images
+          - name: alt
+            label: Texte alternatif
+            type: string
+            required: true
+            description: "Ce que montre l'image (obligatoire)."
+          - name: caption
+            label: Légende
+            type: string
+      - name: sources
+        label: Sources
+        type: object
+        list: true
+        description: "Études, articles ou données cités, dans l'ordre où ils apparaissent."
+        fields:
+          - name: title
+            label: Titre de la source
+            type: string
+            required: true
+          - name: url
+            label: Adresse (URL)
+            type: string
+            required: true
+            pattern:
+              regex: '^(https?://|mailto:)'
+              message: "L'adresse doit commencer par https://"

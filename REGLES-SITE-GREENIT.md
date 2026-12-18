@@ -122,36 +122,35 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
 
 ## 8. Articles (blog)
 
-- **Choix fait** : un éditeur en ligne branché sur Git, **Sveltia CMS**, sur `/admin`. Pas de WordPress, pas de base de données, pas de serveur PHP.
-- **Un article** = un fichier `content/articles/AAAA-MM-JJ-<slug>.md`, avec un en-tête YAML (`title`, `date`, `category`, `summary`, `image`, `image_alt`, `sources`, `legacy_url`, `draft`) puis le texte en Markdown.
-- **Configuration de l'éditeur** : `admin/config.yml`.
-  - Champs obligatoires, titre de 70 caractères au maximum, résumé de 220 caractères au maximum.
-  - Une catégorie parmi Évènement, Étude, Outil et Prise de parole.
-  - Boutons limités : gras, italique, lien, Titre 2, Titre 3, Titre 4, listes, citation, image, et « Encadré coloré » (vert clair, gris ou noir : seules couleurs autorisées, pour respecter la charte et les contrastes).
-  - Images converties en WebP, 1000 px au plus, qualité 65.
-- **Génération** : `build.py` lit les articles grâce à PyYAML et les transforme avec son propre moteur Markdown.
+- **Choix fait** : l'éditeur en ligne **Pages CMS** (app.pagescms.org), branché sur le dépôt GitHub, configuré dans `.pages.yml`. On a d'abord essayé Sveltia CMS, puis abandonné parce qu'il demandait un compte GitHub à chaque rédacteur. Pas de WordPress, pas de base de données, pas de serveur PHP.
+- **Comptes** :
+  - les membres sont invités par e-mail dans « Collaborators » et se connectent avec cette adresse, sans compte GitHub ni mot de passe partagé ;
+  - l'administration (configuration, invitations) est réservée aux comptes GitHub qui ont accès au dépôt (Estée) ;
+  - `commit.identity: user` : chaque enregistrement porte le nom et l'e-mail du rédacteur.
+- **Un article** = `content/articles/AAAA-MM-JJ-<slug>.md`, avec un en-tête YAML puis le texte en Markdown. Champs de l'en-tête : `statut` (Brouillon / Publié), `title`, `date`, `category`, `summary`, `image`, `image_alt`, `gallery` (`src`, `alt`, `caption`), `sources` (`title`, `url`), `legacy_url`. `settings.content.merge` garde les champs que l'éditeur n'affiche pas.
+- **Brouillons** : un nouvel article est au statut « Brouillon » par défaut. La liste de l'éditeur s'ouvre sur la recherche « Brouillon » ; Pages CMS n'a pas de filtre, la recherche en tient lieu. Un ancien article sans `statut` est publié, sauf si `draft: true`.
+- **Éditeur de texte** :
+  - texte riche enregistré en Markdown ;
+  - encadrés colorés insérés avec `/` (blocs `:::encadre vert|gris|noir … :::`, préservés tels quels) ;
+  - pas d'image dans le texte : les images passent par « Images complémentaires », pour que le texte alternatif soit toujours obligatoire. Les images des anciens articles restent dans le texte.
+- **Génération** : `build.py` utilise PyYAML et Pillow, plus son propre moteur Markdown (titres h2 à h4 sans saut, listes, citations, tableaux, barré, encadrés).
   - Il bloque la publication s'il manque un titre, une date, un résumé, une catégorie ou le texte alternatif d'une image.
-  - Il remet les niveaux de titres d'aplomb (h2, h3, h4, sans saut).
-  - Il transforme les blocs `:::encadre vert|gris|noir … :::` en encadrés colorés.
-  - Il crée aussi une page de redirection `actualites/AAAA-MM-JJ-<slug>.html` vers `actualites/<slug>.html`, pour que le lien « voir sur le site » de l'éditeur fonctionne.
+  - Il convertit les images envoyées en WebP (1000 px au plus, qualité 65) dans `assets/img/articles/web/`.
   - Il réécrit les anciennes adresses greenit.eco vers les pages du nouveau site.
+- **Auteur et dates** :
+  - sous le titre : « Publié le … », puis « Mis à jour le … » si l'article a été modifié après sa publication (dernier commit sur le fichier, hors commits marqués `[technique]`) ;
+  - en bas : « Écrit par … », d'après l'auteur du commit qui a créé le fichier ;
+  - noms lisibles dans `content/auteurs.yml` ; les comptes techniques s'affichent « Association Green IT ».
 - **Pages générées** :
-  - chaque article dans `actualites/<slug>.html` (fil d'Ariane, catégorie, résumé, image, texte, sources, « À lire aussi ») ;
+  - chaque article dans `actualites/<slug>.html` ;
   - la liste des actualités, paginée par 20 ;
   - les 4 derniers articles sur l'accueil.
-- **Publication** : `.github/workflows/publier.yml` construit le site à chaque modification de `main` et le publie sur GitHub Pages (réglage Pages sur « GitHub Actions »). Il l'envoie aussi chez Infomaniak en FTPS si les secrets `FTP_*` sont renseignés. Les fichiers générés ne sont pas versionnés.
-- **Enregistrer = publier** : chaque enregistrement dans l'éditeur crée un commit sur `main`, et le site se met à jour en 2 à 3 minutes. Sauf si la case Brouillon est cochée.
-- **Brouillons** : un nouvel article est un brouillon par défaut (`draft: true`). La liste de l'éditeur s'ouvre sur les brouillons, avec un filtre pour passer aux articles publiés (`draft` absent ou `false`). Le champ Brouillon est le premier du formulaire.
-- **Connexion des rédacteurs** : clé GitHub « fine-grained » avec le droit Contents en lecture et écriture, ou le service Sveltia CMS Authenticator. Pour avoir plusieurs rédacteurs, il faut transférer le dépôt dans une organisation GitHub de l'association. La procédure est dans `EDITER-UN-ARTICLE.md`.
-- **Reprise de l'existant** : les 16 actualités de WordPress ont été converties.
-  - Les slugs d'origine sont conservés, pour pouvoir rediriger `greenit.eco/<slug>/` vers `actualites/<slug>.html`.
-  - Les images sont en WebP, avec des textes alternatifs réécrits.
-  - 6 titres trop longs ont été raccourcis.
-  - Coquille corrigée : « Frédérique » devient « Frédéric » Bordage.
+- **Publication** : `.github/workflows/publier.yml` (historique Git complet) construit le site à chaque modification de `main` et le publie sur GitHub Pages. Il l'envoie aussi chez Infomaniak en FTPS si les secrets `FTP_*` sont renseignés. Les fichiers générés ne sont pas versionnés.
+- **Reprise de l'existant** : les 16 actualités de WordPress ont été converties. Les slugs d'origine sont conservés pour les redirections, les images sont en WebP avec des textes alternatifs réécrits, 6 titres trop longs ont été raccourcis.
 - **Modèle de chaque article** :
   - un titre de 70 caractères au maximum et un résumé de 2 lignes ;
   - une seule catégorie ;
-  - une image facultative, avec un texte alternatif obligatoire ;
+  - des images facultatives, toujours avec un texte alternatif ;
   - des intertitres ;
   - des liens explicites ;
   - les sources en fin d'article ;

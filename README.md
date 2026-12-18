@@ -1,6 +1,6 @@
 # green-it : refonte du site greenit.eco
 
-Site statique, accessible et écoconçu de l'association GreenIT, conforme à la charte GreenIT (vert #009839, Red Hat Display) et aux principes Material 3. Les articles s'écrivent dans un éditeur en ligne (`/admin`, Sveltia CMS) : voir `EDITER-UN-ARTICLE.md`.
+Site statique, accessible et écoconçu de l'association GreenIT, conforme à la charte GreenIT (vert #009839, Red Hat Display) et aux principes Material 3. Les articles s'écrivent dans un éditeur en ligne, **Pages CMS**. Les membres y sont invités par e-mail, sans compte GitHub : voir `EDITER-UN-ARTICLE.md`.
 
 | Page | Fichier généré | Source |
 |---|---|---|
@@ -21,8 +21,9 @@ Site statique, accessible et écoconçu de l'association GreenIT, conforme à la
 
 ## Structure
 
-- `content/articles/` : un fichier Markdown par article (en-tête YAML : titre, date, catégorie, résumé, image, texte alternatif, sources)
-- `admin/` : l'éditeur d'articles (Sveltia CMS) et sa configuration `config.yml` (champs obligatoires, formats, boutons autorisés)
+- `content/articles/` : un fichier Markdown par article (en-tête YAML : statut, titre, date, catégorie, résumé, image, texte alternatif, images complémentaires, sources)
+- `.pages.yml` : configuration de l'éditeur Pages CMS (champs, statut Brouillon / Publié, encadrés colorés, images)
+- `content/auteurs.yml` : nom affiché sous « Écrit par » pour chaque compte
 - `src/pages/` : contenu de chaque page (1re ligne : section, page et fichier de sortie)
 - `src/templates/article.html` : gabarit d'un article
 - `src/partials/` : en-tête et pied de page communs
@@ -33,21 +34,23 @@ Site statique, accessible et écoconçu de l'association GreenIT, conforme à la
 - `.github/workflows/publier.yml` : reconstruit et publie le site à chaque modification
 - `.htaccess` : compression et cache pour un hébergement Apache (Infomaniak)
 
-Les fichiers HTML de la racine, le dossier `actualites/` et `css/site.css` sont **générés** : ils ne sont pas versionnés.
+Les fichiers HTML de la racine, le dossier `actualites/`, `css/site.css` et `assets/img/articles/web/` (images converties en WebP) sont **générés** : ils ne sont pas versionnés.
+
+L'auteur (« Écrit par ») et la date de dernière modification de chaque article viennent de l'historique Git : un commit dont le message contient `[technique]` ne change pas la date de modification.
 
 ## Publication
 
-À chaque modification de la branche `main` (y compris un article enregistré depuis `/admin`), GitHub Actions lance `build.py` et publie le résultat :
+À chaque modification de la branche `main` (y compris un article enregistré depuis Pages CMS), GitHub Actions lance `build.py` et publie le résultat :
 
 - sur GitHub Pages : réglage à faire une fois dans **Settings > Pages > Source : GitHub Actions** ;
 - chez Infomaniak, si les secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (et éventuellement `FTP_DIR`) sont renseignés dans **Settings > Secrets and variables > Actions**.
 
-Si un article est incomplet (titre, résumé, catégorie ou texte alternatif manquant), la construction échoue et l'ancienne version reste en ligne.
+Les articles au statut « Brouillon » ne sont pas publiés. Si un article est incomplet (titre, résumé, catégorie ou texte alternatif manquant), la construction échoue et l'ancienne version reste en ligne.
 
 ## Travailler en local
 
 ```
-pip install pyyaml
+pip install pyyaml pillow
 python3 build.py
 ```
 
@@ -60,4 +63,4 @@ Règles de la charte : `CHARTE.md`. Règles du site (contenus validés, accessib
 ## Contrôles effectués
 
 - Accessibilité : axe-core (WCAG 2.0, 2.1 et 2.2 AA) sans violation sur les 27 pages (11 pages et 16 articles) à 375, 768, 1024 et 1440 px ; navigation clavier avec focus visible ; espacement du texte (critère 1.4.12) et reflow à 320 px sans défilement horizontal.
-- Écoconception : EcoIndex A sur toutes les pages (82 à 90) ; 34 à 111 Ko transférés ; aucune ressource tierce ; 0,6 Ko de JavaScript sur le site public (l'éditeur ne se charge que sur `/admin`).
+- Écoconception : EcoIndex A sur toutes les pages (82 à 90) ; 34 à 111 Ko transférés ; aucune ressource tierce ; 0,6 Ko de JavaScript sur le site public ; l'éditeur est un service à part (app.pagescms.org), rien n'est chargé sur le site.

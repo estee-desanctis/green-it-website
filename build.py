@@ -3,11 +3,12 @@
 - src/pages/*.html : contenu de chaque page. 1re ligne : <!--PAGE section=… page=… out=…-->
 - src/partials/header.html et footer.html : en-tête et pied de page communs
 - src/templates/article.html : gabarit d'un article
-- content/articles/*.md : articles (en-tête YAML + texte Markdown), écrits avec l'éditeur /admin (Sveltia CMS)
+- content/articles/*.md : articles (en-tête YAML + texte Markdown), écrits avec l'éditeur Pages CMS (.pages.yml)
 - css/site.css = tokens + composants, sans commentaires (1 seule requête CSS)
 - le sprite d'icônes est intégré à chaque page, limité aux icônes qu'elle utilise
 
-Dépendance : PyYAML (pip install pyyaml), pour lire l'en-tête des articles.
+Dépendances : PyYAML (en-tête des articles) et Pillow (images converties en WebP) :
+pip install pyyaml pillow. Auteur et date de dernière modification : historique Git.
 """
 from pathlib import Path
 from datetime import date
@@ -15,12 +16,17 @@ import html
 import re
 import shutil
 import struct
+import subprocess
 import sys
 
 try:
     import yaml
 except ImportError:
-    sys.exit("PyYAML manque : lancer « pip install pyyaml » puis relancer python3 build.py")
+    sys.exit("PyYAML manque : lancer « pip install pyyaml pillow » puis relancer python3 build.py")
+try:
+    from PIL import Image   # optimisation des images envoyées depuis l'éditeur (facultatif en local)
+except ImportError:
+    Image = None
 
 root = Path(__file__).parent
 CATEGORIES = ["Évènement", "Étude", "Outil", "Prise de parole"]
@@ -76,6 +82,65 @@ def image_size(path):
     return None
 
 
+ART_IMG = "assets/img/articles"
+OPT_DIR = root/ART_IMG/"web"      # copies optimisées (générées, non versionnées)
+MAX_W = 1000
+
+
+def optimise(src):
+    """/assets/img/articles/photo.jpg → /assets/img/articles/web/photo.webp (1000 px max, qualité 65)."""
+    if not src.startswith("/" + ART_IMG + "/") or "/web/" in src:
+        return src
+    path = root/src.lstrip("/")
+    if Image is None or not path.exists():
+        return src
+    size = image_size(path)
+    if path.suffix.lower() == ".webp" and size and size[0] <= MAX_W and path.stat().st_size < 150_000:
+        return src
+    out = OPT_DIR/(path.stem + ".webp")
+    if not out.exists() or out.stat().st_mtime < path.stat().st_mtime:
+        OPT_DIR.mkdir(exist_ok=True)
+        im = Image.open(path)
+        im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
+        if im.width > MAX_W:
+            im = im.resize((MAX_W, round(im.height * MAX_W / im.width)), Image.LANCZOS)
+        im.save(out, "WEBP", quality=65, method=6)
+    return "/" + str(out.relative_to(root)).replace("\\", "/")
+
+
+BOTS = {"", "asso greenit", "github-actions[bot]", "pages cms", "pages-cms[bot]"}
+AUTHORS_FILE = root/"content/auteurs.yml"
+AUTHORS = {str(k).lower(): str(v) for k, v in (yaml.safe_load(AUTHORS_FILE.read_text(encoding="utf-8")) or {}).items()} if AUTHORS_FILE.exists() else {}
+
+
+def display_name(name, email=""):
+    name = (name or "").strip()
+    for key in (name.lower(), (email or "").lower()):
+        if key and key in AUTHORS:
+            return AUTHORS[key]
+    if "@" in name:
+        name = re.sub(r"[._-]+", " ", name.split("@")[0]).title()
+    if name.lower() in BOTS or name.lower().endswith("[bot]"):
+        return "Association Green IT"
+    return name
+
+
+def git_history(path):
+    """Auteur de l'article (premier enregistrement) et date de la dernière modification."""
+    try:
+        out = subprocess.run(["git", "log", "--follow", "--format=%an%x1f%ae%x1f%aI%x1f%s", "--", str(path.relative_to(root))],
+                             cwd=root, capture_output=True, text=True, check=True).stdout.strip().split("\n")
+    except (OSError, subprocess.CalledProcessError):
+        return None, None
+    commits = [c.split("\x1f") for c in out if c.count("\x1f") == 3]
+    if not commits:
+        return None, None
+    author = display_name(commits[-1][0], commits[-1][1])
+    edits = [c for c in commits[:-1] if "[technique]" not in c[3]]
+    updated = date.fromisoformat(edits[0][2][:10]) if edits else None
+    return author, updated
+
+
 # ---------------------------------------------------------------- Markdown
 # Sous-ensemble produit par l'éditeur (boutons limités dans admin/config.yml) :
 # ## et ### titres, paragraphes, listes à puces et numérotées, citations,
@@ -93,6 +158,8 @@ def inline(t, prefix):
     t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)", link, t)
     t = re.sub(r"\*\*(.+?)\*\*|__(.+?)__", lambda m: f"<strong>{m.group(1) or m.group(2)}</strong>", t)
     t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?!\w)|(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)", lambda m: f"<em>{m.group(1) or m.group(2)}</em>", t)
+    t = re.sub(r"~~(.+?)~~", r"<del>\1</del>", t)
+    t = re.sub(r"&lt;br\s*/?&gt;", "<br>", t)
     t = re.sub(r"(\\|  )\n", "<br>\n", t)
     for k, v in keep.items():
         t = t.replace(k, v)
@@ -116,6 +183,7 @@ def local_url(url, prefix):
 def figure(alt, src, title, prefix, where, lazy=True):
     if not alt.strip():
         errors.append(f"{where} : image sans texte alternatif ({src})")
+    src = optimise(src)
     src_local = local_url(src, prefix)
     size = image_size(root/src.lstrip("/")) if src.startswith("/") and (root/src.lstrip("/")).exists() else None
     if src.startswith("/") and size is None:
@@ -160,6 +228,11 @@ def markdown(md, prefix, where, levels=None):
             inner = "\n".join(re.sub(r"^>\s?", "", l) for l in b.split("\n"))
             out.append(f"<blockquote>{markdown(inner, prefix, where, levels)}</blockquote>"); continue
         lines = b.split("\n")
+        if len(lines) >= 2 and all(l.strip().startswith("|") for l in lines) and re.fullmatch(r"\|?[\s:|-]+\|?", lines[1].strip()):
+            cells = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
+            head = "".join(f'<th scope="col">{inline(c, prefix)}</th>' for c in cells(lines[0]))
+            rows = "".join("<tr>" + "".join(f"<td>{inline(c, prefix)}</td>" for c in cells(l)) + "</tr>" for l in lines[2:])
+            out.append(f'<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'); continue
         if re.match(r"\s*([-*+]|\d+[.)])\s+", lines[0]):
             ordered = bool(re.match(r"\s*\d+[.)]\s+", lines[0]))
             items = []
@@ -187,7 +260,8 @@ for f in sorted((root/"content/articles").glob("*.md")):
     if not m:
         errors.append(f"{f.name} : en-tête YAML absent"); continue
     meta, body = yaml.safe_load(m.group(1)) or {}, m.group(2)
-    if meta.get("draft"):
+    statut = str(meta.get("statut") or "").strip().lower()
+    if statut.startswith("brouillon") or (not statut and meta.get("draft")):
         continue
     slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", f.stem)
     d = meta.get("date")
@@ -201,7 +275,13 @@ for f in sorted((root/"content/articles").glob("*.md")):
         errors.append(f"{f.name} : catégorie inconnue « {meta['category']} »")
     if meta.get("image") and not str(meta.get("image_alt") or "").strip():
         errors.append(f"{f.name} : l'image principale n'a pas de texte alternatif")
-    articles.append({**meta, "file": f.name, "slug": slug, "date": d or date.today(), "body": body})
+    for g in meta.get("gallery") or []:
+        if g and g.get("src") and not str(g.get("alt") or "").strip():
+            errors.append(f"{f.name} : une image complémentaire n'a pas de texte alternatif")
+    author, updated = git_history(f)
+    articles.append({**meta, "file": f.name, "slug": slug, "date": d or date.today(), "body": body,
+                     "author": str(meta.get("author") or author or "Association Green IT"),
+                     "updated": updated if updated and d and updated > d else None})
     ARTICLE_BY_SLUG[slug] = slug
 articles.sort(key=lambda a: (a["date"], a["file"]), reverse=True)
 
@@ -284,6 +364,11 @@ for i, a in enumerate(articles):
     if sources:
         lis = "".join(f'<li><a href="{html.escape(local_url(str(s["url"]).strip(), P))}">{html.escape(str(s.get("title") or s["url"]).strip())}</a></li>' for s in sources)
         src_html = f'<section class="article__sources" aria-labelledby="t-sources"><h2 id="t-sources">Sources</h2><ul>{lis}</ul></section>'
+    gallery = "".join(figure(str(g.get("alt") or ""), g["src"], g.get("caption"), P, where)
+                      for g in (a.get("gallery") or []) if g and g.get("src"))
+    gallery = f'<div class="article__gallery">{gallery}</div>' if gallery else ""
+    updated = (f' <span class="article__upd">Mis à jour le <time datetime="{a["updated"].isoformat()}">{fr_date(a["updated"])}</time></span>'
+               if a["updated"] else "")
     others = [o for o in articles if o is not a][:3]
     text = (tpl.replace("{{title}}", html.escape(a["title"]))
                .replace("{{description}}", html.escape(str(a["summary"]).strip()))
@@ -293,17 +378,13 @@ for i, a in enumerate(articles):
                .replace("{{summary}}", html.escape(str(a["summary"]).strip()))
                .replace("{{image}}", hero)
                .replace("{{body}}", markdown(a["body"], P, where))
+               .replace("{{gallery}}", gallery)
+               .replace("{{updated}}", updated)
+               .replace("{{author}}", html.escape(a["author"]))
                .replace("{{sources}}", src_html)
                .replace("{{related}}", newslist(others, P, summary=False)))
     text, _ = finish(text, {"section": "actus", "page": "article"}, P, where)
     (outdir/f"{a['slug']}.html").write_text(text, encoding="utf-8")
-    stem = a["file"][:-3]
-    if stem != a["slug"]:   # adresse avec la date (lien « voir sur le site » de l'éditeur) → redirection
-        t = html.escape(a["title"])
-        (outdir/f"{stem}.html").write_text(
-            f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
-            f'<link rel="canonical" href="{a["slug"]}.html"><meta http-equiv="refresh" content="0; url={a["slug"]}.html">'
-            f'<title>{t}</title></head><body><p><a href="{a["slug"]}.html">{t}</a></p></body></html>', encoding="utf-8")
     if len(a["title"]) > 70:
         print(f"  avertissement : titre de plus de 70 caractères ({where})")
 print(f"actualites/ : {len(articles)} articles")

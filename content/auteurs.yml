@@ -1,0 +1,4 @@
+# Nom affiché sous « Écrit par » sur chaque article.
+# Clé : identifiant GitHub, adresse e-mail ou nom enregistré par l'éditeur ; valeur : nom affiché.
+# Sans entrée ici, le site affiche le nom du compte qui a créé l'article.
+estee-desanctis: Estée Desanctis

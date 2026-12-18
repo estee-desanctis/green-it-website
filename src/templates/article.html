@@ -22,7 +22,7 @@
       <ol class="bc"><li><a href="{{href:accueil}}">Accueil</a></li><li><a href="{{href:actus}}">Actualités</a></li><li aria-current="page">{{title}}</li></ol>
     </nav>
     <header class="article__hd">
-      <p class="news__meta"><time datetime="{{date_iso}}">{{date}}</time><span class="tag">{{category}}</span></p>
+      <p class="news__meta"><span>Publié le <time datetime="{{date_iso}}">{{date}}</time></span>{{updated}}<span class="tag">{{category}}</span></p>
       <h1>{{title}}</h1>
       <p class="article__lead">{{summary}}</p>
     </header>
@@ -30,7 +30,9 @@
     <div class="prose article__body">
 {{body}}
     </div>
+    {{gallery}}
     {{sources}}
+    <p class="article__author">Écrit par <strong>{{author}}</strong></p>
     <p class="article__back"><a class="btn btn--outline" href="{{href:actus}}">Toutes les actualités</a></p>
   </article>
   <section class="step" aria-labelledby="t-related">

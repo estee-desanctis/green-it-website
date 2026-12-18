@@ -1,5 +1,5 @@
 # Reconstruit et publie le site à chaque modification de la branche main
-# (articles enregistrés depuis /admin compris).
+# (articles enregistrés depuis Pages CMS compris).
 # Réglage GitHub requis une fois : Settings > Pages > Source : « GitHub Actions ».
 name: Publier le site
 
@@ -22,17 +22,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # historique complet : auteur et date de mise à jour des articles
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Générer les pages
         run: |
-          pip install pyyaml
+          pip install pyyaml pillow
           python build.py
       - name: Rassembler les fichiers publiés
         run: |
           mkdir _site
-          cp -r *.html actualites assets admin .htaccess _site/
+          cp -r *.html actualites assets .htaccess _site/
           mkdir _site/css && cp css/site.css _site/css/
       - uses: actions/upload-pages-artifact@v3
         with:
