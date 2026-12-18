@@ -206,4 +206,125 @@ content:
           title: Retirer l'article du site ?
           message: "L'article retourne dans les brouillons et disparaît du site dans 2 à 3 minutes. Vous pourrez le republier plus tard."
           button: Repasser en brouillon
-    fields: *champs
+    fields:
+      - name: statut
+        label: Statut
+        type: select
+        default: Brouillon
+        hidden: true
+        options:
+          values: [Brouillon, Programmé, Publié]
+      - name: lien
+        label: Adresse sur le site
+        type: string
+        readonly: true
+        description: "Remplie automatiquement à la publication : copiez-la pour vérifier l'article en ligne."
+      - name: apercu
+        label: Adresse de l'aperçu
+        type: string
+        readonly: true
+        description: "Remplie par le bouton « Aperçu sur le site ». Page non référencée, à ne pas diffuser."
+      - name: publication_programmee
+        label: Publication programmée le
+        type: string
+        readonly: true
+        description: "Rempli par le bouton « Publier ou programmer » (heure de Paris). Vide : pas de publication prévue."
+      - name: title
+        label: Titre
+        type: string
+        required: true
+        description: "70 caractères au maximum. Dites l'essentiel : de quoi parle l'article ?"
+        options:
+          maxlength: 70
+      - name: date
+        label: Date de publication
+        type: date
+        hidden: true
+        options:
+          format: yyyy-MM-dd
+      - name: category
+        label: Catégorie
+        type: select
+        description: "Facultative. Sans catégorie, l'article est classé « Sans catégorie »."
+        options:
+          values: [Évènement, Étude, Outil, Prise de parole]
+      - name: summary
+        label: Résumé
+        type: text
+        required: true
+        description: "Deux lignes (220 caractères au maximum). Il apparaît sous le titre et dans la liste des actualités."
+        pattern:
+          regex: '^[\s\S]{20,220}$'
+          message: "Le résumé doit faire entre 20 et 220 caractères."
+      - name: image
+        label: Image principale
+        type: image
+        description: "Facultative. Elle est convertie en WebP et réduite automatiquement à la publication. Évitez les visuels chargés de texte."
+        options:
+          media: images
+      - name: image_alt
+        label: Texte alternatif de l'image principale
+        type: string
+        description: "Obligatoire si vous ajoutez une image : décrivez ce qu'elle montre ou ce qu'elle apprend (ex. « Graphique : … passe de 5 % à 20 % entre 2020 et 2030 »). Sans lui, l'article n'est pas publié."
+      - name: body
+        label: Texte
+        type: rich-text
+        description: "Structurez avec des intertitres (Titre 2, puis 3, puis 4, dans l'ordre). Le texte d'un lien dit où il mène, jamais « cliquez ici ». Sélectionnez du texte pour le mettre en forme (gras, italique, lien) ; tapez / en début de ligne pour un titre, une liste, un tableau ou un encadré coloré. Pour une vidéo, mettez un lien vers YouTube. Les images se placent dans « Images complémentaires », avec leur texte alternatif."
+        options:
+          format: markdown
+          media: false
+          preserve:
+            - { start: ':::encadre', end: ':::' }
+          snippets:
+            - label: Encadré vert (à retenir)
+              source: |
+                :::encadre vert
+                Votre texte à retenir.
+                :::
+            - label: Encadré gris (aparté)
+              source: |
+                :::encadre gris
+                Votre aparté.
+                :::
+            - label: Encadré noir (chiffre clé)
+              source: |
+                :::encadre noir
+                **80 %** de… (votre chiffre clé)
+                :::
+      - name: gallery
+        label: Images complémentaires
+        type: object
+        list: true
+        description: "Affichées après le texte. Une ou deux suffisent."
+        fields:
+          - name: src
+            label: Image
+            type: image
+            required: true
+            options:
+              media: images
+          - name: alt
+            label: Texte alternatif
+            type: string
+            required: true
+            description: "Ce que montre l'image (obligatoire)."
+          - name: caption
+            label: Légende
+            type: string
+      - name: sources
+        label: Sources
+        type: object
+        list: true
+        description: "Études, articles ou données cités, dans l'ordre où ils apparaissent."
+        fields:
+          - name: title
+            label: Titre de la source
+            type: string
+            required: true
+          - name: url
+            label: Adresse (URL)
+            type: string
+            required: true
+            pattern:
+              regex: '^(https?://|mailto:)'
+              message: "L'adresse doit commencer par https://"
