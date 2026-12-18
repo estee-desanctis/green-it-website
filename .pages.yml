@@ -1,8 +1,9 @@
 # Éditeur d'articles de greenit.eco : Pages CMS (https://app.pagescms.org)
 # Documentation : https://pagescms.org/docs/configuration/
 #
-# Publication : boutons « Publier », « Programmer la publication », « Aperçu sur le site »
-# et « Repasser en brouillon » (actions → .github/workflows/publier.yml → outils/articles.py).
+# Publication : les brouillons vivent dans content/brouillons, les articles en ligne dans content/articles.
+# Boutons « Publier ou programmer », « Aperçu sur le site » et « Repasser en brouillon »
+# (actions → .github/workflows/publier.yml → outils/articles.py, qui déplace les fichiers).
 #
 # Les membres sont invités par e-mail (menu « Collaborators ») : pas de compte GitHub à créer.
 # Chaque enregistrement est signé du nom du membre (commit.identity: user) ; le site affiche
@@ -28,60 +29,43 @@ media:
     maxsize: 5MB
 
 content:
-  - name: articles
-    label: Articles
+  # 1. Brouillons : on crée et on écrit ici. « Enregistrer » garde l'article en brouillon.
+  - name: brouillons
+    label: Brouillons
     type: collection
-    path: content/articles
+    path: content/brouillons
+    exclude: [.gitkeep]
     filename: "{year}-{month}-{day}-{primary}.md"
     create:
       label: Nouvel article
     view:
       primary: title
-      fields: [title, statut, date, category, lien]
-      sort: [date, title, statut]
-      search: [title, statut, category]
-      default: { sort: date, order: desc }
+      fields: [title, publication_programmee, category]
+      sort: [title, publication_programmee]
+      search: [title, category]
     actions:
       - name: publier
-        label: Publier
-        scope: entry
-        workflow: publier.yml
-        confirm:
-          title: Publier l'article ?
-          message: "Enregistrez d'abord vos dernières modifications. L'article sera en ligne dans 2 à 3 minutes, daté d'aujourd'hui ; son adresse s'affichera dans le champ « Adresse sur le site »."
-          button: Publier
-      - name: programmer
-        label: Programmer la publication
+        label: Publier ou programmer
         scope: entry
         workflow: publier.yml
         fields:
           - name: quand
-            label: "Date et heure de publication, heure de Paris (ex. 24/12/2026 09:30)"
+            label: "Date et heure de publication, heure de Paris (ex. 24/12/2026 09:30). Laissez vide pour publier maintenant."
             type: text
-            required: true
       - name: apercu
         label: Aperçu sur le site
         scope: entry
         workflow: publier.yml
         confirm:
           title: Créer un aperçu ?
-          message: "Une page d'aperçu non référencée est créée en 2 à 3 minutes. Son adresse s'affiche dans le champ « Adresse de l'aperçu » (rechargez la page). Elle se met à jour à chaque enregistrement."
+          message: "Enregistrez d'abord vos modifications. Une page d'aperçu non référencée est créée en 2 à 3 minutes ; son adresse s'affiche dans « Adresse de l'aperçu » (rechargez la page). Elle se met à jour à chaque enregistrement."
           button: Créer l'aperçu
-      - name: depublier
-        label: Repasser en brouillon
-        scope: entry
-        workflow: publier.yml
-        confirm:
-          title: Retirer l'article du site ?
-          message: "L'article redevient un brouillon et disparaît du site dans 2 à 3 minutes. Vous pourrez le republier plus tard."
-          button: Repasser en brouillon
-    fields:
+    fields: &champs
       - name: statut
         label: Statut
         type: select
         default: Brouillon
-        readonly: true
-        description: "Un article enregistré reste un brouillon. Pour le mettre en ligne, utilisez le bouton « Publier » ou « Programmer la publication » (menu des actions, en haut de l'article)."
+        hidden: true
         options:
           values: [Brouillon, Programmé, Publié]
       - name: lien
@@ -98,7 +82,7 @@ content:
         label: Publication programmée le
         type: string
         readonly: true
-        description: "Date et heure (heure de Paris) choisies avec « Programmer la publication »."
+        description: "Rempli par le bouton « Publier ou programmer » (heure de Paris). Vide : pas de publication prévue."
       - name: title
         label: Titre
         type: string
@@ -109,8 +93,7 @@ content:
       - name: date
         label: Date de publication
         type: date
-        readonly: true
-        description: "Fixée automatiquement le jour de la publication."
+        hidden: true
         options:
           format: yyyy-MM-dd
       - name: category
@@ -199,3 +182,28 @@ content:
             pattern:
               regex: '^(https?://|mailto:)'
               message: "L'adresse doit commencer par https://"
+
+  # 2. Articles publiés : en ligne sur le site. On peut les corriger, ou les retirer du site.
+  - name: articles
+    label: Articles publiés
+    type: collection
+    path: content/articles
+    filename: "{year}-{month}-{day}-{primary}.md"
+    operations:
+      create: false
+    view:
+      primary: title
+      fields: [title, date, category, lien]
+      sort: [date, title]
+      search: [title, category]
+      default: { sort: date, order: desc }
+    actions:
+      - name: depublier
+        label: Repasser en brouillon
+        scope: entry
+        workflow: publier.yml
+        confirm:
+          title: Retirer l'article du site ?
+          message: "L'article retourne dans les brouillons et disparaît du site dans 2 à 3 minutes. Vous pourrez le republier plus tard."
+          button: Repasser en brouillon
+    fields: *champs

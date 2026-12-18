@@ -12,7 +12,11 @@ Les actualités de greenit.eco s'écrivent dans **Pages CMS**, un éditeur en li
 
 ### Écrire un article
 
-Ouvrez **Articles** : la liste montre tous les articles, les plus récents d'abord, avec leur statut (Brouillon, Programmé, Publié) et, pour les articles publiés, leur adresse sur le site. Tapez un mot dans la recherche pour filtrer, par exemple « Brouillon » ou « Publié ». Cliquez ensuite sur **Nouvel article** et remplissez :
+Le menu de gauche a deux listes :
+- **Brouillons** (on écrit ici) : articles en cours, et articles programmés avec leur date prévue ;
+- **Articles publiés** : articles en ligne, avec leur adresse sur le site.
+
+Dans **Brouillons**, cliquez sur **Nouvel article**. L'éditeur affiche « Nouvelle entrée » : c'est le nom que Pages CMS donne à un article, il n'est pas modifiable. Remplissez :
 
 | Champ | Règle |
 |---|---|
@@ -21,19 +25,18 @@ Ouvrez **Articles** : la liste montre tous les articles, les plus récents d'abo
 | Résumé | 2 lignes (220 caractères au maximum). Il s'affiche sous le titre et dans la liste des actualités. |
 | Image principale | Facultative. Le site la convertit et l'allège automatiquement. Évitez les visuels chargés de texte. |
 | Texte alternatif | Obligatoire si vous mettez une image : décrivez ce qu'elle montre ou ce qu'elle apprend. |
-| Texte | Sélectionnez du texte pour le mettre en gras, en italique ou en lien. Tapez **/** en début de ligne pour un titre, une liste, un tableau ou un encadré coloré. |
+| Texte | Tapez **/** en début de ligne pour un titre, une liste, un tableau ou un encadré coloré. |
 | Images complémentaires | Facultatives, affichées après le texte, chacune avec son texte alternatif (obligatoire) et une légende si besoin. |
 | Sources | Facultatives : titre et adresse de chaque étude, article ou donnée citée. |
 
-Le **statut** et la **date de publication** se remplissent tout seuls : on ne les modifie pas à la main.
-
 ### Enregistrer, prévisualiser, publier
 
-- **Save** (Enregistrer) : l'article est enregistré **en brouillon**, rien n'apparaît sur le site. Enregistrez aussi souvent que vous voulez.
-- **Aperçu sur le site** (menu des actions, en haut de l'article) : crée une page d'aperçu non référencée. Son adresse apparaît dans « Adresse de l'aperçu » au bout de 2 à 3 minutes (rechargez la page). Elle se met à jour à chaque enregistrement. Ne la diffusez pas.
-- **Publier** : enregistrez d'abord, puis cliquez sur **Publier**. L'article est daté du jour et mis en ligne en 2 à 3 minutes. Son adresse s'affiche dans « Adresse sur le site » : copiez-la pour vérifier le résultat.
-- **Programmer la publication** : saisissez une date et une heure à venir, heure de Paris (par exemple `24/12/2026 09:30`). L'article passe en « Programmé » et est mis en ligne automatiquement à cette heure, avec jusqu'à 15 à 30 minutes de décalage.
-- **Repasser en brouillon** : retire l'article du site. Vous pourrez le republier plus tard.
+- **Créer l'entrée / Enregistrer** : l'article est enregistré **en brouillon**, rien n'apparaît sur le site. Enregistrez aussi souvent que vous voulez.
+- **Aperçu sur le site** (bouton d'action de l'article) : crée une page d'aperçu non référencée. Son adresse apparaît dans « Adresse de l'aperçu » au bout de 2 à 3 minutes (rechargez la page). Elle se met à jour à chaque enregistrement. Ne la diffusez pas.
+- **Publier ou programmer** : enregistrez d'abord, puis cliquez sur ce bouton.
+  - **Laissez la date vide** pour publier tout de suite. L'article est daté du jour, passe dans « Articles publiés » et est en ligne en 2 à 3 minutes.
+  - **Saisissez une date à venir**, heure de Paris (par exemple `24/12/2026 09:30`), pour programmer la publication. L'article reste dans Brouillons, avec la date prévue affichée. Il est publié automatiquement à cette heure, avec 15 à 30 minutes de décalage au plus.
+- **Repasser en brouillon** (dans « Articles publiés ») : retire l'article du site et le remet dans Brouillons.
 
 Si une action échoue (titre ou résumé manquant, date passée…), son suivi dans Pages CMS affiche la raison en clair.
 
@@ -51,7 +54,7 @@ Le site affiche automatiquement :
 
 ### Si l'article n'apparaît pas
 
-- Vérifiez que vous avez bien cliqué sur **Publier** (statut « Publié »), puis attendez 3 minutes.
+- Vérifiez que l'article est dans « Articles publiés » (sinon, cliquez sur **Publier ou programmer**), puis attendez 3 minutes.
 - Le site vérifie chaque article avant de le publier. S'il manque un titre, un résumé, une catégorie ou un texte alternatif d'image, la publication est bloquée et l'ancienne version du site reste en ligne. Prévenez un administrateur : le message d'erreur est dans l'onglet **Actions** du dépôt GitHub (ligne rouge, étape « Générer les pages »).
 
 ## Pour les administrateurs
@@ -63,7 +66,7 @@ Le site affiche automatiquement :
 
 ### Bac à sable pour essayer
 
-La branche `essai` du dépôt est une copie du site où l'on peut tout tester : choisissez-la dans le menu des branches, en haut à gauche de Pages CMS. Ce qui y est enregistré n'est jamais publié. Les boutons Publier et Programmer n'y fonctionnent pas.
+La branche `essai` du dépôt est une copie du site où l'on peut tout tester : choisissez-la dans le menu des branches, en haut à gauche de Pages CMS. Ce qui y est enregistré n'est jamais publié. Le bouton Publier ou programmer n'y fonctionne pas.
 
 ### Inviter un membre
 

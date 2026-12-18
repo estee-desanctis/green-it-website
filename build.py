@@ -3,7 +3,8 @@
 - src/pages/*.html : contenu de chaque page. 1re ligne : <!--PAGE section=… page=… out=…-->
 - src/partials/header.html et footer.html : en-tête et pied de page communs
 - src/templates/article.html : gabarit d'un article
-- content/articles/*.md : articles (en-tête YAML + texte Markdown), écrits avec l'éditeur Pages CMS (.pages.yml)
+- content/articles/*.md : articles publiés ; content/brouillons/*.md : brouillons et articles programmés
+  (en-tête YAML + texte Markdown), écrits avec l'éditeur Pages CMS (.pages.yml)
 - css/site.css = tokens + composants, sans commentaires (1 seule requête CSS)
 - le sprite d'icônes est intégré à chaque page, limité aux icônes qu'elle utilise
 
@@ -259,24 +260,23 @@ NOW = datetime.now(ZoneInfo("Europe/Paris")).replace(tzinfo=None)
 
 
 def is_published(meta):
+    """Brouillon (content/brouillons) programmé dont l'heure est passée : publié sans attendre le déplacement."""
     statut = str(meta.get("statut") or "").strip().lower()
-    if statut.startswith("publi"):
-        return True
     if statut.startswith("programm"):
         try:
             return datetime.strptime(str(meta.get("publication_programmee")), "%Y-%m-%d %H:%M") <= NOW
         except ValueError:
             return False
-    return False   # brouillon, ou statut absent : jamais publié
+    return False
 
 
-for f in sorted((root/"content/articles").glob("*.md")):
+for f in sorted((root/"content/articles").glob("*.md")) + sorted((root/"content/brouillons").glob("*.md")):
     raw = f.read_text(encoding="utf-8")
     m = re.match(r"---\n(.*?)\n---\n?(.*)", raw, re.S)
     if not m:
         errors.append(f"{f.name} : en-tête YAML absent"); continue
     meta, body = yaml.safe_load(m.group(1)) or {}, m.group(2)
-    published = is_published(meta)
+    published = f.parent.name == "articles" or is_published(meta)
     if not published and not meta.get("apercu_token"):
         continue   # brouillon sans aperçu : rien à générer
     errs = errors if published else []   # un brouillon incomplet ne bloque pas la publication du site

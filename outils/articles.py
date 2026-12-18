@@ -3,7 +3,9 @@
   python outils/articles.py action      # bouton Pages CMS (variable PAYLOAD : JSON envoyé par Pages CMS)
   python outils/articles.py programmes  # publie les articles programmés dont l'heure est passée
 
-Modifie l'en-tête YAML des fichiers content/articles/*.md. Le commit est fait par le workflow.
+Les brouillons (et articles programmés) sont dans content/brouillons/, les articles publiés dans
+content/articles/ : publier déplace le fichier, repasser en brouillon le ramène. L'en-tête YAML est
+mis à jour (statut, date, lien…). Le commit est fait par le workflow.
 Les erreurs sont écrites en clair : elles s'affichent dans le suivi de l'action, dans Pages CMS.
 """
 from datetime import datetime
@@ -19,6 +21,7 @@ import yaml
 
 root = Path(__file__).resolve().parent.parent
 TZ = ZoneInfo(os.environ.get("SITE_TZ", "Europe/Paris"))
+DRAFTS, PUBLISHED = root/"content/brouillons", root/"content/articles"
 SITE_URL = os.environ.get("SITE_URL", "https://estee-desanctis.github.io/green-it-website/").rstrip("/") + "/"
 
 
@@ -61,8 +64,22 @@ def publish(meta, path, when):
     meta["lien"] = f"{SITE_URL}actualites/{slug(path)}.html"
 
 
-def parse_when(text):
+def move(path, folder):
+    """Déplace l'article dans folder ; renvoie le nouveau chemin."""
+    target = folder/path.name
+    if target == path:
+        return path
+    if target.exists():
+        fail(f"Un article nommé {path.name} existe déjà dans {folder.relative_to(root)} : renommez celui-ci puis réessayez.")
+    folder.mkdir(parents=True, exist_ok=True)
+    path.rename(target)
+    return target
+
+
+def parse_when(text, now):
     text = (text or "").strip()
+    if not text or text.lower() in ("maintenant", "now"):
+        return now
     m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(?:à\s+)?(\d{1,2})[h:](\d{2})?)?", text)
     if not m:
         fail(f"Date « {text} » non comprise. Écrivez-la ainsi : 24/12/2026 09:30")
@@ -82,31 +99,34 @@ def action():
     ctx = payload.get("context") or {}
     rel = ctx.get("path") or ""
     path = (root/rel).resolve()
-    if not rel.endswith(".md") or root/"content/articles" not in path.parents or not path.exists():
+    if not rel.endswith(".md") or not ({DRAFTS, PUBLISHED} & set(path.parents)) or not path.exists():
         fail("Cette action se lance depuis un article enregistré.")
     meta, body = read(path)
     now = datetime.now(TZ)
-    if name == "publier":
+    if name in ("publier", "programmer"):
+        when = parse_when((payload.get("inputs") or {}).get("quand"), now)
+        if (now - when).total_seconds() > 120:
+            fail(f"La date choisie ({when:%d/%m/%Y %H:%M}) est passée : laissez le champ vide pour publier maintenant, ou choisissez une date à venir.")
         check_complete(meta, path.name)
-        publish(meta, path, now)
-        msg = f"« {meta['title']} » est publié. Il sera en ligne dans 2 à 3 minutes : {meta['lien']}"
-    elif name == "programmer":
-        when = parse_when((payload.get("inputs") or {}).get("quand"))
-        if when <= now:
-            fail(f"La date choisie ({when:%d/%m/%Y %H:%M}) est passée : choisissez une date à venir.")
-        check_complete(meta, path.name)
-        meta["statut"] = "Programmé"
-        meta["publication_programmee"] = when.strftime("%Y-%m-%d %H:%M")
-        meta["date"] = when.strftime("%Y-%m-%d")
-        meta.pop("lien", None)
-        msg = f"« {meta['title']} » sera publié le {when:%d/%m/%Y à %H:%M} (heure de {TZ.key.split('/')[-1]})."
+        if when <= now.replace(second=59):   # maintenant (ou dans la minute) : publication immédiate
+            publish(meta, path, now)
+            path = move(path, PUBLISHED)
+            msg = f"« {meta['title']} » est publié. Il sera en ligne dans 2 à 3 minutes : {meta['lien']}"
+        else:
+            meta["statut"] = "Programmé"
+            meta["publication_programmee"] = when.strftime("%Y-%m-%d %H:%M")
+            meta["date"] = when.strftime("%Y-%m-%d")
+            meta.pop("lien", None)
+            path = move(path, DRAFTS)
+            msg = f"« {meta['title']} » sera publié le {when:%d/%m/%Y à %H:%M} (heure de Paris)."
     elif name == "depublier":
         meta["statut"] = "Brouillon"
         meta.pop("publication_programmee", None)
         meta.pop("lien", None)
+        path = move(path, DRAFTS)
         msg = f"« {meta.get('title')} » est repassé en brouillon et retiré du site."
     elif name == "apercu":
-        if meta.get("statut") == "Publié":
+        if PUBLISHED in path.parents:
             fail(f"« {meta.get('title')} » est déjà publié : il est visible à l'adresse {meta.get('lien')}")
         meta.setdefault("apercu_token", secrets.token_hex(8))
         meta["apercu"] = f"{SITE_URL}apercu/{meta['apercu_token']}.html"
@@ -122,14 +142,14 @@ def action():
 def programmes():
     now = datetime.now(TZ)
     done = []
-    for path in sorted((root/"content/articles").glob("*.md")):
+    for path in sorted(DRAFTS.glob("*.md")):
         meta, body = read(path)
         if meta.get("statut") != "Programmé":
             continue
         when = datetime.strptime(str(meta.get("publication_programmee")), "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
         if when <= now:
             publish(meta, path, when)
-            write(path, meta, body)
+            write(move(path, PUBLISHED), meta, body)
             done.append(meta["title"])
     print("Publiés : " + ", ".join(done) if done else "Aucun article à publier.")
 
