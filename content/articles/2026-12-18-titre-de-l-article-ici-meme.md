@@ -1,5 +1,5 @@
 ---
-statut: Brouillon
+statut: Publié
 title: Titre de l'article ici même !
 date: 2026-12-10
 category: Évènement
