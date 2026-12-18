@@ -64,15 +64,11 @@ Le site affiche automatiquement :
 1. Ouvrez https://app.pagescms.org et connectez-vous avec le compte GitHub propriétaire du dépôt.
 2. Installez l'application GitHub **Pages CMS** sur le dépôt `green-it-website` uniquement, puis ouvrez le projet. La configuration est lue dans `.pages.yml`.
 
-### Bac à sable pour essayer
-
-La branche `essai` du dépôt est une copie du site où l'on peut tout tester : choisissez-la dans le menu des branches, en haut à gauche de Pages CMS. Ce qui y est enregistré n'est jamais publié. Le bouton Publier ou programmer n'y fonctionne pas.
-
 ### Inviter un membre
 
 Dans le projet, ouvrez **Collaborators**, cliquez sur **Invite collaborator** et saisissez une ou plusieurs adresses e-mail. Le membre peut écrire et modifier les articles et les images, mais il ne peut ni changer la configuration ni inviter d'autres personnes. Pour lui retirer l'accès, supprimez-le dans **Collaborators**. Ses articles restent en ligne.
 
-Avant d'inviter l'équipe, invitez-vous vous-même avec une seconde adresse pour voir ce qu'un rédacteur voit.
+Pour faire essayer l'éditeur, invitez simplement la personne avec son adresse : l'accès est immédiat, et vous le retirez d'un clic si elle ne poursuit pas. Pages CMS n'a pas de mot de passe : la connexion se fait par un lien ou un code envoyé à l'adresse invitée, qui doit donc exister.
 
 ### Nom affiché sous les articles
 

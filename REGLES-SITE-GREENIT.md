@@ -124,7 +124,7 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
 ## 8. Articles (blog)
 
 - **Choix fait** : l'éditeur en ligne **Pages CMS** (app.pagescms.org), branché sur le dépôt GitHub, configuré dans `.pages.yml`. On a d'abord essayé Sveltia CMS, puis abandonné parce qu'il demandait un compte GitHub à chaque rédacteur. Pas de WordPress, pas de base de données, pas de serveur PHP.
-- **Bac à sable** : la branche `essai` sert à tester l'éditeur. Elle n'est jamais publiée, et les actions refusent d'y tourner (le workflow travaille toujours sur `main`).
+- **Une seule version du site** : pas de branche d'essai (choix d'Estée : rester simple). Pour faire essayer quelqu'un, on l'invite avec sa vraie adresse et on retire l'accès s'il ne poursuit pas. Pages CMS n'a ni mot de passe ni compte fictif.
 - **Comptes** :
   - les membres sont invités par e-mail dans « Collaborators » et se connectent avec cette adresse, sans compte GitHub ni mot de passe partagé ;
   - l'administration (configuration, invitations) est réservée aux comptes GitHub qui ont accès au dépôt (Estée) ;

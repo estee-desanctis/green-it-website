@@ -95,7 +95,7 @@ def action():
     name = payload.get("action", {}).get("name") if isinstance(payload.get("action"), dict) else payload.get("action")
     ref = str((payload.get("repository") or {}).get("ref") or "main").replace("refs/heads/", "")
     if ref != "main":
-        fail(f"Les boutons de publication ne fonctionnent que sur la branche main (vous êtes sur « {ref} », un bac à sable).")
+        fail(f"Les boutons de publication ne fonctionnent que sur la branche main (branche actuelle : « {ref} »).")
     ctx = payload.get("context") or {}
     rel = ctx.get("path") or ""
     path = (root/rel).resolve()
