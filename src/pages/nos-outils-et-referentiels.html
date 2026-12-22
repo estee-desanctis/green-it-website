@@ -21,8 +21,8 @@
   <div class="wrap hero">
     <nav aria-label="Fil d'Ariane">
       <ol class="bc">
-        <li><a href="#">Accueil</a></li>
-        <li><a href="#">Ressources</a></li>
+        <li><a href="{{href:accueil}}">Accueil</a></li>
+        <li>Ressources</li>
         <li aria-current="page">Nos outils et référentiels</li>
       </ol>
     </nav>
@@ -48,9 +48,15 @@
       <header class="step__hd">
         <span class="step__n" aria-hidden="true">1</span>
         <h2 id="t1"><span class="sr">Étape 1 : </span>S'informer</h2>
-        <p>L'actualité, les études et les retours d'expérience du collectif Green IT.</p>
+        <p>L'actualité de l'association, et les analyses du collectif Green IT.</p>
       </header>
-      <ul class="fiches" role="list">
+      <ul class="fiches fiches--2" role="list">
+        <li class="fiche">
+          <h3><svg aria-hidden="true"><use href="#i-campaign"/></svg>Actualités de l'association</h3>
+          <p>Nos études, nos nouveaux outils, nos prises de parole et les événements où nous retrouver.</p>
+          <p class="fiche__fmt">Blog de l'association</p>
+          <a class="btn btn--outline" href="{{href:actus}}">Lire nos actualités</a>
+        </li>
         <li class="fiche">
           <h3><svg aria-hidden="true"><use href="#i-newspaper"/></svg>Blog GreenIT.fr</h3>
           <p>Articles et analyses sur le numérique responsable, publiés par le collectif Green IT.</p>
@@ -105,14 +111,20 @@
       <header class="step__hd">
         <span class="step__n" aria-hidden="true">3</span>
         <h2 id="t3"><span class="sr">Étape 3 : </span>Outiller les équipes techniques</h2>
-        <p>Pour les développeurs et développeuses : intégrez la mesure à vos chaînes de build et d'intégration.</p>
+        <p>Pour les développeurs et développeuses : intégrez la mesure à vos chaînes de build, et l'écoconception à vos assistants de code IA.</p>
       </header>
-      <ul class="fiches" role="list">
+      <ul class="fiches fiches--2" role="list">
         <li class="fiche">
           <h3><svg aria-hidden="true"><use href="#i-terminal"/></svg>API, CLI et librairies</h3>
           <p>Les briques open source d'EcoIndex et du groupe de travail Conception Numérique Responsable (CNUMR) : API, ligne de commande, plugins et référentiels de bonnes pratiques.</p>
           <p class="fiche__fmt">Dépôts GitHub</p>
           <a class="btn btn--outline" href="https://github.com/cnumr/">Voir les dépôts<span class="sr"> du groupe de travail CNUMR sur GitHub</span></a>
+        </li>
+        <li class="fiche">
+          <h3><svg aria-hidden="true"><use href="#i-smart_toy"/></svg>Skills IA et serveur MCP GreenIT</h3>
+          <p>Pour les assistants de code IA : des skills qui appliquent l'écoconception pendant la conception (ecodesign) et le développement (ecocode), et qui auditent un service (audit-ecoconception). Ils s'appuient sur le serveur MCP GreenIT, qui donne accès aux 115 bonnes pratiques du RWEB et à la mesure EcoIndex.</p>
+          <p class="fiche__fmt">Plugin libre (AGPL-3.0) : <code>npx skills@latest add cnumr/ai-assisted-sustainable-it</code></p>
+          <a class="btn btn--outline" href="https://github.com/cnumr/ai-assisted-sustainable-it">Installer les skills IA<span class="sr"> et le serveur MCP GreenIT</span></a>
         </li>
       </ul>
     </div>
@@ -151,8 +163,8 @@
       </header>
       <div class="refgroups">
         <div class="refgroup" aria-labelledby="g-web" role="group">
-          <h3 id="g-web">Sites et applications <span class="refgroup__count">4<span class="sr"> référentiels</span></span></h3>
-          <p class="refgroup__desc">Pour concevoir, développer et maintenir un service numérique.</p>
+          <h3 id="g-web">Services numériques <span class="refgroup__count">5<span class="sr"> référentiels</span></span></h3>
+          <p class="refgroup__desc">Pour les professionnels du numérique qui conçoivent, développent et maintiennent un site, une application ou un service d'IA.</p>
           <ul class="reflist" role="list">
             <li class="ref">
               <span class="ref__sig" aria-hidden="true">RWEB</span>
@@ -174,6 +186,11 @@
               <div class="ref__body"><h4>Design et UX</h4><p>Guide des Designers Éthiques</p></div>
               <a href="https://eco-conception.designersethiques.org/guide/fr/">Consulter le RUX</a>
             </li>
+            <li class="ref">
+              <span class="ref__sig" aria-hidden="true">RIAG</span>
+              <div class="ref__body"><h4>IA générative</h4><p>Pour les professionnels qui conçoivent des services avec l'IA</p></div>
+              <a href="https://ria.greenit.fr">Consulter le RIAG</a>
+            </li>
           </ul>
         </div>
         <div class="refgroup" aria-labelledby="g-si" role="group">
@@ -182,7 +199,7 @@
           <ul class="reflist" role="list">
             <li class="ref">
               <span class="ref__sig" aria-hidden="true">RGIT</span>
-              <div class="ref__body"><h4>Système d'information</h4><p>74 bonnes pratiques, version 3 (2022)</p></div>
+              <div class="ref__body"><h4>Référentiel du numérique responsable</h4><p>Système d'information : 74 bonnes pratiques, version 3 (2022)</p></div>
               <a href="https://club.greenit.fr/doc/2022-06-GREENIT-Referentiel_maturite-v3.pdf">Télécharger le RGIT <span class="ref__fmt">(PDF)</span></a>
             </li>
             <li class="ref">
@@ -193,18 +210,13 @@
           </ul>
         </div>
         <div class="refgroup" aria-labelledby="g-usages" role="group">
-          <h3 id="g-usages">Contenus et usages <span class="refgroup__count">2<span class="sr"> référentiels</span></span></h3>
-          <p class="refgroup__desc">Pour les rédacteurs et tous les utilisateurs.</p>
+          <h3 id="g-usages">Contenus <span class="refgroup__count">1<span class="sr"> référentiel</span></span></h3>
+          <p class="refgroup__desc">Pour les rédacteurs et les équipes éditoriales.</p>
           <ul class="reflist" role="list">
             <li class="ref">
               <span class="ref__sig" aria-hidden="true">REDIT</span>
-              <div class="ref__body"><h4>Sobriété éditoriale</h4><p>50 bonnes pratiques</p></div>
-              <a href="https://www.sobriete-editoriale.fr/ressources-sobriete-editoriale/livre-sobriete-editoriale/">Consulter le REDIT</a>
-            </li>
-            <li class="ref">
-              <span class="ref__sig" aria-hidden="true">RIAG</span>
-              <div class="ref__body"><h4>IA générative</h4><p>Bonnes pratiques d'usage</p></div>
-              <a href="https://ria.greenit.fr">Consulter le RIAG</a>
+              <div class="ref__body"><h4>Sobriété éditoriale</h4><p>50 bonnes pratiques, publiées sous forme de livre</p></div>
+              <a href="https://www.sobriete-editoriale.fr/ressources-sobriete-editoriale/livre-sobriete-editoriale/">Découvrir le livre<span class="sr"> Sobriété éditoriale (REDIT)</span></a>
             </li>
           </ul>
         </div>

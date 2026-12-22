@@ -5,7 +5,8 @@ Site statique, accessible et écoconçu de l'association GreenIT, conforme à la
 | Page | Fichier généré | Source |
 |---|---|---|
 | Accueil | `index.html` | `src/pages/accueil.html` |
-| Qui sommes-nous ? | `qui-sommes-nous.html` | `src/pages/qui-sommes-nous.html` |
+| Qui sommes-nous ? | `qui-sommes-nous.html` | `src/pages/qui-sommes-nous.html` + `content/equipe.yml` |
+| L'écosystème Green IT | `ecosysteme-green-it.html` | `src/pages/ecosysteme-green-it.html` |
 | Les groupes de travail | `les-groupes-de-travail.html` | `src/pages/…` |
 | Manifeste de l'association | `manifeste-de-lassociation.html` | `src/pages/…` |
 | Nos membres | `nos-membres.html` | `src/pages/…` |
@@ -26,6 +27,7 @@ Les mentions légales, le registre des donations, la déclaration environnementa
 - `.pages.yml` : configuration de l'éditeur Pages CMS (champs, encadrés colorés, images, listes Brouillons et Articles publiés, boutons Publier ou programmer / Aperçu / Repasser en brouillon)
 - `outils/articles.py` : effets de ces boutons et publication des articles programmés (lancé par GitHub Actions)
 - `content/auteurs.yml` : nom affiché sous « Écrit par » pour chaque compte
+- `content/equipe.yml` : conseil d'administration et coordination (nom, rôle, expertise, photo, LinkedIn), modifiable dans Pages CMS > Équipe
 - `src/pages/` : contenu de chaque page (1re ligne : section, page et fichier de sortie)
 - `src/templates/article.html` : gabarit d'un article
 - `src/partials/` : en-tête et pied de page communs

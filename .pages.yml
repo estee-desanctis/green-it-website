@@ -27,6 +27,13 @@ media:
     extensions: [jpg, jpeg, png, webp]
     rename: safe
     maxsize: 5MB
+  - name: equipe
+    label: Photos de l'équipe
+    input: assets/img/ca
+    output: /assets/img/ca
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 5MB
 
 content:
   # 1. Brouillons : on crée et on écrit ici. « Enregistrer » garde l'article en brouillon.
@@ -331,3 +338,47 @@ content:
             pattern:
               regex: '^(https?://|mailto:)'
               message: "L'adresse doit commencer par https://"
+
+  # 3. Équipe de la page « Qui sommes-nous ? » : conseil d'administration et coordination.
+  - name: equipe
+    label: Équipe (Qui sommes-nous)
+    type: file
+    path: content/equipe.yml
+    fields:
+      - name: membres
+        label: Membres
+        type: object
+        list: true
+        description: "L'ordre de la liste est l'ordre d'affichage sur le site. La section « La coordination » apparaît dès qu'une personne y est rattachée."
+        fields:
+          - name: nom
+            label: Prénom et nom
+            type: string
+            required: true
+          - name: groupe
+            label: Groupe
+            type: select
+            default: coordination
+            options:
+              values: [ca, coordination]
+            description: "ca : conseil d'administration ; coordination : équipe de coordination."
+          - name: role
+            label: Rôle
+            type: string
+            description: "Ex. : Présidente, Coordination des groupes de travail, Pilote du GT Études…"
+          - name: expertise
+            label: Expertise
+            type: text
+            description: "Une ou deux phrases : métier, domaines d'expertise, ce que la personne apporte à l'association (200 caractères environ)."
+          - name: photo
+            label: Photo
+            type: image
+            description: "Carrée de préférence. Elle est réduite et convertie automatiquement."
+            options:
+              media: equipe
+          - name: linkedin
+            label: Profil LinkedIn
+            type: string
+            pattern:
+              regex: '^(https://)?'
+              message: "Adresse du profil, par ex. https://www.linkedin.com/in/…"

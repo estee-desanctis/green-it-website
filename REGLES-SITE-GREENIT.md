@@ -16,6 +16,7 @@ Ce document est la référence pour toute nouvelle page, modification ou relectu
 |---|---|
 | Accueil | `index.html` |
 | Qui sommes-nous ? | `qui-sommes-nous.html` |
+| L'écosystème Green IT (menu L'association) | `ecosysteme-green-it.html` |
 | Les groupes de travail | `les-groupes-de-travail.html` |
 | Manifeste de l'association | `manifeste-de-lassociation.html` |
 | Nos membres | `nos-membres.html` |
@@ -97,6 +98,24 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
   - On parle du « groupe de travail Conception Numérique Responsable (CNUMR) » et des « référentiels de bonnes pratiques ».
   - Le référentiel s'appelle **RIAG** (et non RIA).
 - **Point ouvert** : le nombre de groupes de travail n'est pas cohérent sur l'ancien site (6 listés, 7 annoncés sur la page GT, 8 sur « Qui sommes-nous »). Il faut le faire confirmer avant de l'afficher.
+
+## 5 bis. Retours de l'équipe intégrés (décembre 2026)
+
+- **Nos outils** :
+  - le RGIT s'intitule « Référentiel du numérique responsable » (mots-clés attendus) ;
+  - le RIAG est rangé dans « Services numériques », car il vise les professionnels du numérique et non les utilisateurs ;
+  - le REDIT est présenté comme un livre (« Découvrir le livre ») ;
+  - la fiche « Actualités de l'association » renvoie vers le blog de l'asso ;
+  - la fiche « Skills IA et serveur MCP GreenIT » renvoie vers github.com/cnumr/ai-assisted-sustainable-it : skills ecodesign, ecocode et audit-ecoconception, installation `npx skills@latest add cnumr/ai-assisted-sustainable-it`, serveur MCP mcp-greenit hébergé ;
+  - le fil d'Ariane est réparé.
+- **Qui sommes-nous** : les personnes sont mises en valeur (photo 112 px, rôle en étiquette, ligne d'expertise). L'équipe vient de `content/equipe.yml` (Pages CMS > Équipe), avec deux groupes : `ca` et `coordination`. La section « La coordination » ne s'affiche que si une personne y est rattachée. Les expertises restent à remplir par les intéressés : ne rien inventer.
+- **L'écosystème Green IT** : une frise de 2004 à 2024.
+  - 2004 : le collectif d'experts, avec GreenIT.fr.
+  - 2011 : la communauté open source CNumR, avec ses outils et son GitHub.
+  - 2014 : le Club Green IT, avec club.greenit.fr.
+  - 2024 : l'association.
+  - Pas d'images-logos (texte dans l'image, poids) : des icônes à la place.
+- **Nom du CNumR** : on écrit « Collectif Conception Numérique Responsable » (nom de l'organisation GitHub).
 
 ## 6. Accessibilité : contrôles à refaire après chaque modification
 

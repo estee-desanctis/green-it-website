@@ -51,7 +51,7 @@ HREF = {  # pages du site (clé utilisée dans les gabarits → fichier génér�
     "manifeste": "manifeste-de-lassociation.html", "membres": "nos-membres.html",
     "outils": "nos-outils-et-referentiels.html", "etudes": "nos-etudes-et-essais.html",
     "ressources": "ressources-complementaires.html", "faq": "foire-aux-questions.html",
-    "actus": "actualites.html", "contact": "contact.html", "rejoindre": "nous-rejoindre.html",
+    "actus": "actualites.html", "contact": "contact.html", "rejoindre": "nous-rejoindre.html", "ecosysteme": "ecosysteme-green-it.html",
 }
 SECTIONS = ["asso", "ressources", "actus", "contact"]
 errors = []
@@ -89,23 +89,25 @@ OPT_DIR = root/ART_IMG/"web"      # copies optimisées (générées, non version
 MAX_W = 1000
 
 
-def optimise(src):
-    """/assets/img/articles/photo.jpg → /assets/img/articles/web/photo.webp (1000 px max, qualité 65)."""
-    if not src.startswith("/" + ART_IMG + "/") or "/web/" in src:
+def optimise(src, max_w=None):
+    """/assets/img/<dossier>/photo.jpg → /assets/img/<dossier>/web/photo.webp (max_w px, qualité 65)."""
+    if not src.startswith("/assets/img/") or "/web/" in src:
         return src
+    max_w = max_w or MAX_W
     path = root/src.lstrip("/")
     if Image is None or not path.exists():
         return src
     size = image_size(path)
-    if path.suffix.lower() == ".webp" and size and size[0] <= MAX_W and path.stat().st_size < 150_000:
+    if path.suffix.lower() == ".webp" and size and size[0] <= max_w and path.stat().st_size < 150_000:
         return src
-    out = OPT_DIR/(path.stem + ".webp")
+    opt_dir = path.parent/"web"
+    out = opt_dir/(path.stem + ".webp")
     if not out.exists() or out.stat().st_mtime < path.stat().st_mtime:
-        OPT_DIR.mkdir(exist_ok=True)
+        opt_dir.mkdir(exist_ok=True)
         im = Image.open(path)
         im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
-        if im.width > MAX_W:
-            im = im.resize((MAX_W, round(im.height * MAX_W / im.width)), Image.LANCZOS)
+        if im.width > max_w:
+            im = im.resize((max_w, round(im.height * max_w / im.width)), Image.LANCZOS)
         im.save(out, "WEBP", quality=65, method=6)
     return "/" + str(out.relative_to(root)).replace("\\", "/")
 
@@ -254,7 +256,7 @@ OLD_PAGES = {"": HREF["accueil"], "qui-sommes-nous": HREF["qui"], "les-groupes-d
              "manifeste-de-lassociation": HREF["manifeste"], "nos-membres": HREF["membres"],
              "nos-outils-et-referentiels": HREF["outils"], "nos-etudes-et-essais": HREF["etudes"],
              "ressources-complementaires": HREF["ressources"], "foire-aux-questions": HREF["faq"],
-             "actualites": HREF["actus"], "contact": HREF["contact"], "nous-rejoindre": HREF["rejoindre"]}
+             "actualites": HREF["actus"], "contact": HREF["contact"], "nous-rejoindre": HREF["rejoindre"], "ecosysteme-green-it": HREF["ecosysteme"]}
 articles, previews, ARTICLE_BY_SLUG = [], [], {}
 NOW = datetime.now(ZoneInfo("Europe/Paris")).replace(tzinfo=None)
 
@@ -347,11 +349,53 @@ def finish(text, meta, prefix, src_name):
     return text, len(used)
 
 
+# ---------------------------------------------------------------- équipe (Qui sommes-nous)
+TEAM_FILE = root/"content/equipe.yml"
+TEAM = ((yaml.safe_load(TEAM_FILE.read_text(encoding="utf-8")) or {}).get("membres") or []) if TEAM_FILE.exists() else []
+COORD_INTRO = ("Au quotidien, l'équipe de coordination fait vivre l'association : elle anime les groupes "
+               "de travail, accueille les nouveaux membres et fait le lien entre les projets.")
+
+
+def initials(name):
+    return "".join(w[0] for w in re.split(r"[\s-]+", name) if w)[:2].upper()
+
+
+def team_list(group):
+    items = []
+    for m in TEAM:
+        if not m or str(m.get("groupe") or "ca").strip().lower() != group or not str(m.get("nom") or "").strip():
+            continue
+        nom = html.escape(str(m["nom"]).strip())
+        photo = ""
+        if m.get("photo"):
+            src = optimise(str(m["photo"]), 224)
+            photo = '<img src="%s" alt="" width="112" height="112" loading="lazy" decoding="async">' % html.escape(local_url(src, ""))
+        role = '<p class="person__role">%s</p>' % html.escape(str(m["role"]).strip()) if str(m.get("role") or "").strip() else ""
+        exp = '<p class="person__exp">%s</p>' % html.escape(str(m["expertise"]).strip()) if str(m.get("expertise") or "").strip() else ""
+        link = ('<a class="person__in" href="%s"><svg aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn<span class="sr"> de %s</span></a>'
+                % (html.escape(str(m["linkedin"]).strip()), nom)) if str(m.get("linkedin") or "").strip() else ""
+        items.append('        <li class="person">\n          <span class="person__photo" aria-hidden="true"><span>%s</span>%s</span>\n          <h3>%s</h3>%s%s%s\n        </li>'
+                     % (initials(str(m["nom"])), photo, nom, role, exp, link))
+    return ('<ul class="team" role="list">\n' + "\n".join(items) + "\n      </ul>") if items else ""
+
+
+def team_html(text):
+    text = text.replace("<!--TEAM:ca-->", team_list("ca"))
+    coord = team_list("coordination")
+    section = ""
+    if coord:
+        section = ('<section class="step" aria-labelledby="t-coord">\n    <div class="wrap step__grid">\n      <header class="step__hd">\n'
+                   '        <h2 id="t-coord">La coordination</h2>\n        <p>%s</p>\n      </header>\n      %s\n    </div>\n  </section>'
+                   % (COORD_INTRO, coord))
+    return text.replace("<!--TEAMSECTION:coordination-->", section)
+
+
 # ---------------------------------------------------------------- pages
 for src in sorted((root/"src/pages").glob("*.html")):
     text = src.read_text(encoding="utf-8")
     meta = dict(re.findall(r"(\w+)=(\S+?)(?=\s|-->)", text.split("\n", 1)[0]))
     text = text.split("\n", 1)[1]
+    text = team_html(text)
     m = re.search(r"<!--NEWSLIST:(\d+)-->", text)
     if m:   # dernières actualités (accueil)
         text = text.replace(m.group(0), newslist(articles[:int(m.group(1))], "", summary=False))

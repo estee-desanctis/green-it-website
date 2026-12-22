@@ -1,0 +1,46 @@
+# Équipe affichée sur la page « Qui sommes-nous ? » (modifiable dans Pages CMS > Équipe).
+# groupe : ca (conseil d'administration) ou coordination. L'ordre de la liste est l'ordre d'affichage.
+# expertise : une phrase sur ce que la personne apporte (métier, domaines, groupes de travail).
+membres:
+  - nom: Renaud Héluin
+    groupe: ca
+    role: Président
+    expertise: ""
+    photo: /assets/img/ca/renaud-heluin.webp
+    linkedin: https://www.linkedin.com/in/renaudheluin/
+  - nom: Auban Derreumaux
+    groupe: ca
+    role: Trésorier
+    expertise: ""
+    photo: /assets/img/ca/auban-derreumaux.webp
+    linkedin: https://www.linkedin.com/in/aubde/
+  - nom: Sylvain Chery
+    groupe: ca
+    role: Secrétaire
+    expertise: ""
+    photo: /assets/img/ca/sylvain-chery.webp
+    linkedin: https://www.linkedin.com/in/schery/
+  - nom: Raphaël Lemaire
+    groupe: ca
+    role: Vice-trésorier
+    expertise: ""
+    photo: /assets/img/ca/raphael-lemaire.webp
+    linkedin: https://www.linkedin.com/in/rapha%C3%ABl-lemaire-71b99910/
+  - nom: Estée Desanctis
+    groupe: ca
+    role: Vice-secrétaire
+    expertise: ""
+    photo: /assets/img/ca/estee-desanctis.webp
+    linkedin: https://www.linkedin.com/in/estee-desanctis/
+  - nom: Xavier Prizé
+    groupe: ca
+    role: Membre du CA
+    expertise: ""
+    photo: /assets/img/ca/xavier-prize.webp
+    linkedin: https://www.linkedin.com/in/xavier-prize/
+  - nom: Frédéric Bordage
+    groupe: ca
+    role: Fondateur du collectif, et membre du CA
+    expertise: ""
+    photo: /assets/img/ca/frederic-bordage.webp
+    linkedin: https://www.linkedin.com/in/fbordage/
