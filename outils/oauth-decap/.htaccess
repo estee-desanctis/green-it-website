@@ -1,0 +1,7 @@
+# Relais OAuth de l'éditeur : seules /auth et /callback répondent.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(auth|callback)/?$ index.php [L,QSA]
+RewriteRule ^config(\.exemple)?\.php$ - [F,L]
+RewriteRule ^README\.md$ - [F,L]
+RewriteRule ^$ - [R=404,L]

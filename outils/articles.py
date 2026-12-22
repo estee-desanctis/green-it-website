@@ -140,17 +140,32 @@ def action():
 
 
 def programmes():
+    """Publie les articles programmés dont l'heure est passée.
+    Deux cas : statut « Programmé » (bouton Pages CMS), ou article publié dans Decap CMS avec une
+    « publication programmée » : on fixe sa date et on retire le champ, ce qui déclenche la mise en ligne."""
     now = datetime.now(TZ)
     done = []
     for path in sorted(DRAFTS.rglob("*.md")) + sorted(PUBLISHED.rglob("*.md")):
         meta, body = read(path)
-        if meta.get("statut") != "Programmé":
+        prog = str(meta.get("publication_programmee") or "").strip()
+        if not prog:
             continue
-        when = datetime.strptime(str(meta.get("publication_programmee")), "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
-        if when <= now:
+        try:
+            when = datetime.strptime(prog[:16].replace("T", " "), "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+        except ValueError:
+            continue
+        if when > now:
+            continue
+        if meta.get("statut") == "Programmé":
             publish(meta, path, when)
             write(move(path, PUBLISHED), meta, body)
-            done.append(meta["title"])
+        elif PUBLISHED in path.parents:
+            meta["date"] = when.strftime("%Y-%m-%d")
+            meta.pop("publication_programmee", None)
+            write(path, meta, body)
+        else:
+            continue
+        done.append(meta.get("title"))
     print("Publiés : " + ", ".join(done) if done else "Aucun article à publier.")
 
 

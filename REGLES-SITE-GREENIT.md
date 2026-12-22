@@ -108,7 +108,7 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
   - la fiche « Actualités de l'association » renvoie vers le blog de l'asso ;
   - la fiche « Skills IA et serveur MCP GreenIT » renvoie vers github.com/cnumr/ai-assisted-sustainable-it : skills ecodesign, ecocode et audit-ecoconception, installation `npx skills@latest add cnumr/ai-assisted-sustainable-it`, serveur MCP mcp-greenit hébergé ;
   - le fil d'Ariane est réparé.
-- **Qui sommes-nous** : les personnes sont mises en valeur (photo 112 px, rôle en étiquette, ligne d'expertise). L'équipe vient de `content/equipe.yml` (Pages CMS > Équipe), avec deux groupes : `ca` et `coordination`. La section « La coordination » ne s'affiche que si une personne y est rattachée. Les expertises restent à remplir par les intéressés : ne rien inventer.
+- **Qui sommes-nous** : les personnes sont mises en valeur (photo 112 px, rôle en étiquette, ligne d'expertise). L'équipe vient de `content/equipe.yml` (éditeur > Équipe), avec deux groupes : `ca` et `coordination`. La section « La coordination » ne s'affiche que si une personne y est rattachée. Les expertises restent à remplir par les intéressés : ne rien inventer.
 - **L'écosystème Green IT** : une frise de 2004 à 2024.
   - 2004 : le collectif d'experts, avec GreenIT.fr.
   - 2011 : la communauté open source CNumR, avec ses outils et son GitHub.
@@ -142,28 +142,22 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
 
 ## 8. Articles (blog)
 
-- **Choix fait** : l'éditeur en ligne **Pages CMS** (app.pagescms.org), branché sur le dépôt GitHub, configuré dans `.pages.yml`. On a d'abord essayé Sveltia CMS, puis abandonné parce qu'il demandait un compte GitHub à chaque rédacteur. Pas de WordPress, pas de base de données, pas de serveur PHP.
-- **Une seule version du site** : pas de branche d'essai (choix d'Estée : rester simple). Pour faire essayer quelqu'un, on l'invite avec sa vraie adresse et on retire l'accès s'il ne poursuit pas. Pages CMS n'a ni mot de passe ni compte fictif.
-- **Comptes** :
-  - les membres sont invités par e-mail dans « Collaborators » et se connectent avec cette adresse, sans compte GitHub ni mot de passe partagé ;
-  - l'administration (configuration, invitations) est réservée aux comptes GitHub qui ont accès au dépôt (Estée) ;
-  - `commit.identity: user` : chaque enregistrement porte le nom et l'e-mail du rédacteur.
-- **Un article** = `content/articles/AAAA-MM-JJ-<slug>.md`, avec un en-tête YAML puis le texte en Markdown. Champs de l'en-tête : `statut` (Brouillon / Publié), `title`, `date`, `category`, `summary`, `image`, `image_alt`, `gallery` (`src`, `alt`, `caption`), `sources` (`title`, `url`), `legacy_url`. `settings.content.merge` garde les champs que l'éditeur n'affiche pas.
-- **Publication** (choix d'Estée) :
-  - **Deux dossiers, deux listes dans l'éditeur** : `content/brouillons/` (« Brouillons », où l'on crée, liste par défaut) et `content/articles/` (« Articles publiés », sous-dossiers autorisés pour ranger : un article créé là reste invisible tant qu'il n'a pas `statut: Publié`). C'est le seul moyen d'avoir une bascule brouillons / publiés, puisque Pages CMS n'a pas de filtre.
-  - **Enregistrer** garde toujours l'article en brouillon. Les champs `statut`, `date`, `lien`, `apercu` et `publication_programmee` sont cachés dans le formulaire et remplis par les actions ; `lien`, `apercu` et `publication_programmee` s'affichent en colonnes dans les listes.
-  - **Publier ou programmer** (dans Brouillons) : un champ date et heure, à laisser vide pour publier maintenant. Pages CMS n'a pas de champ date pour ses actions, ni de valeur par défaut « maintenant ».
-    - Date vide : statut Publié, date du jour, `lien` rempli, fichier déplacé dans `content/articles/`.
-    - Date à venir (`JJ/MM/AAAA HH:MM`, heure de Paris) : statut Programmé, `publication_programmee` rempli. La tâche des 15 minutes publie et déplace le fichier.
-    - Date passée : refusée.
-  - **Aperçu sur le site** (dans Brouillons) : page non référencée `apercu/<jeton>.html`.
-  - **Repasser en brouillon** (dans Articles publiés) : ramène le fichier dans `content/brouillons/`.
-  - Les actions passent par `.github/workflows/publier.yml` puis `outils/articles.py`. Leurs commits sont marqués `[technique]` et ne comptent pas comme des modifications. L'historique suit les déplacements (auteur conservé).
-  - Un brouillon incomplet ne bloque pas la publication du reste du site.
-- **Limites de Pages CMS** (interface non modifiable) :
-  - « Nouvelle entrée » et « Créer l'entrée » ne se renomment pas, même si Estée préférerait « Sauvegarder le brouillon » ; on ne peut pas non plus changer les boutons après l'enregistrement (les actions apparaissent seulement sur un article enregistré) ;
-  - pas de croix pour effacer la recherche ;
-  - pas de lien cliquable dans les listes : l'adresse s'affiche en texte, à copier.
+- **Choix fait (décembre 2026)** : **Decap CMS** sur GitHub, hébergé avec le site (`admin/`, version figée dans `admin/decap/VERSION`, aucun CDN), configuré dans `admin/config.yml`.
+  - Pourquoi : logiciel libre (MIT), gratuit, maintenu dans l'UE (PM TechHub, Slovénie), rien d'installé chez un tiers hors GitHub, chargé seulement sur `/admin/` (0 octet sur le site public).
+  - Historique : Sveltia CMS (abandonné : compte GitHub obligatoire), puis Pages CMS (abandonné : éditeur à Singapour, base en Asie, e-mails aux États-Unis), puis Kirby écarté (pas libre). Étape suivante envisagée : Decap ou Sveltia sur Codeberg (Berlin), pour sortir de GitHub.
+  - Pages CMS (`.pages.yml`) reste branché tant que le relais de connexion n'est pas en ligne, puis on le retire avec ses boutons.
+- **Connexion** : bouton « Se connecter avec GitHub ». Il passe par un relais OAuth en PHP (`outils/oauth-decap/`) hébergé chez Infomaniak (`oauth.greenit.eco`) : sans base de données ni journal, jeton envoyé seulement aux origines autorisées, `state` à usage unique. Le secret de l'OAuth App reste dans `config.php` sur le serveur, jamais dans le dépôt ni dans une conversation.
+- **Comptes** : chaque rédacteur a un compte GitHub (gratuit) invité sur le dépôt avec le rôle Write. Estée garde l'administration (Admin du dépôt). C'est l'écart assumé avec le souhait « sans passer par GitHub » : pas de connexion sans compte GitHub avec Decap.
+- **Publication** : `publish_mode: editorial_workflow`.
+  - Enregistrer = brouillon (branche `cms/…` et pull request, rien en ligne). Statuts Brouillon, En relecture, Prêt ; onglet « Flux de travail » pour la vue d'ensemble ; « Publier » fusionne dans `main`.
+  - Programmer : champ « Publication programmée » (`publication_programmee`, `AAAA-MM-JJ HH:mm`, heure de Paris). `build.py` masque l'article tant que l'heure n'est pas passée ; la tâche des 15 minutes (`outils/articles.py programmes`) fixe alors sa date et retire le champ.
+  - Date : si l'en-tête n'a pas de `date`, `build.py` prend la date d'arrivée du fichier sur `main` (`git log --first-parent`).
+  - Rangement : plus de dossiers ; filtres par catégorie et regroupement par année dans la liste de l'éditeur.
+- **Mise en page** (au-delà du Markdown) : texte riche avec intertitres 2 à 4 et encadrés colorés (bouton +), puis une liste de **blocs** (`blocs:` dans l'en-tête), rendus par `blocks_html()` dans `build.py` :
+  - `texte`, `image_texte` (image à gauche ou à droite), `image` (avec légende), `encadre` (vert, gris, noir) ;
+  - `chiffres` (4 au plus), `citation`, `colonnes` (2 ou 3), `bouton` (vert ou contour).
+  - Texte alternatif obligatoire sur les blocs image (sinon la publication est bloquée). Le titre des colonnes prend le niveau h2 ou h3 selon les titres qui précèdent (pas de niveau sauté).
+  - Pas de glisser-déposer libre façon WordPress : un ordre de blocs, des gabarits fixes, aux couleurs de la charte. C'est voulu (sobriété, accessibilité, cohérence).
 - **Catégorie facultative** : sans catégorie, l'article est rangé dans « Sans catégorie ».
 - **Page article** : texte à gauche et, à partir de 1000 px, encadré « À lire aussi » collant à droite, avec 3 articles et le bouton « Toutes les actualités » ; sur mobile, cet encadré passe sous l'article.
 - **Page Actualités** : la liste complète, sans pagination, avec des filtres par catégorie (dont « Sans catégorie »), par année et par ordre (plus récents d'abord par défaut). Les filtres tiennent en environ 0,7 Ko de JavaScript ; sans JavaScript, la liste reste complète.

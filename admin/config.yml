@@ -1,0 +1,203 @@
+# Éditeur d'articles de greenit.eco : Decap CMS (libre, licence MIT, maintenu dans l'UE).
+# Documentation : https://decapcms.org/docs/
+#
+# Connexion : bouton « Se connecter avec GitHub ». Il passe par le petit relais OAuth
+# de outils/oauth-decap/ (à héberger chez Infomaniak, voir son README).
+# En local : `npx decap-server` à la racine du dépôt, puis ouvrir /admin/ (local_backend).
+
+backend:
+  name: github
+  repo: estee-desanctis/green-it-website
+  branch: main
+  base_url: https://oauth.greenit.eco
+  auth_endpoint: auth
+  auth_scope: public_repo
+  commit_messages:
+    create: "Article : création de « {{slug}} » par {{author-name}}"
+    update: "Article : modification de « {{slug}} » par {{author-name}}"
+    delete: "Article : suppression de « {{slug}} » par {{author-name}}"
+    uploadMedia: "Image : ajout de « {{path}} »"
+    deleteMedia: "Image : suppression de « {{path}} »"
+    openAuthoring: "{{message}}"
+
+# Brouillon → En relecture → Prêt → Publier : un article n'est en ligne qu'une fois publié.
+publish_mode: editorial_workflow
+local_backend: true
+locale: fr
+
+site_url: https://estee-desanctis.github.io/green-it-website/
+display_url: https://estee-desanctis.github.io/green-it-website/
+
+media_folder: assets/img/articles
+public_folder: /assets/img/articles
+
+collections:
+  - name: articles
+    label: Articles
+    label_singular: article
+    description: >-
+      Les actualités de l'association. « Enregistrer » garde l'article en brouillon ;
+      il passe en ligne quand on clique sur « Publier » (en haut à droite, une fois le statut sur « Prêt »).
+    folder: content/articles
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}}"
+    sortable_fields: [title, category]
+    view_filters:
+      - { label: Évènements, field: category, pattern: "Évènement" }
+      - { label: Études, field: category, pattern: "Étude" }
+      - { label: Outils, field: category, pattern: "Outil" }
+      - { label: Prises de parole, field: category, pattern: "Prise de parole" }
+    view_groups:
+      - { label: Année, field: date, pattern: "\\d{4}" }
+    preview_path: "actualites/{{slug}}.html"
+    fields:
+      - { name: statut, widget: hidden, default: Publié }
+      - name: title
+        label: Titre
+        widget: string
+        hint: "70 caractères au maximum. Dites l'essentiel : de quoi parle l'article ?"
+        pattern: ['^.{5,70}$', "Le titre doit faire entre 5 et 70 caractères."]
+      - name: category
+        label: Catégorie
+        widget: select
+        required: false
+        options: [Évènement, Étude, Outil, Prise de parole]
+        hint: "Facultative. Sans catégorie, l'article est rangé dans « Sans catégorie »."
+      - name: summary
+        label: Résumé
+        widget: text
+        hint: "Deux lignes (220 caractères au maximum). Il apparaît sous le titre et dans la liste des actualités."
+        pattern: ['^[\s\S]{20,220}$', "Le résumé doit faire entre 20 et 220 caractères."]
+      - name: image
+        label: Image principale
+        widget: image
+        required: false
+        hint: "Facultative. Elle est convertie en WebP et allégée à la publication. Évitez les visuels chargés de texte."
+      - name: image_alt
+        label: Texte alternatif de l'image principale
+        widget: string
+        required: false
+        hint: "Obligatoire si vous ajoutez une image : décrivez ce qu'elle montre ou ce qu'elle apprend. Sans lui, l'article n'est pas publié."
+      - name: body
+        label: Texte
+        widget: markdown
+        required: false
+        buttons: [bold, italic, link, heading-two, heading-three, heading-four, quote, bulleted-list, numbered-list]
+        editor_components: [encadre]
+        modes: [rich_text, raw]
+        hint: "Intertitres dans l'ordre (Titre 2, puis 3, puis 4). Le texte d'un lien dit où il mène. Le bouton + insère un encadré coloré. Pour une mise en page plus riche, ajoutez des blocs ci-dessous."
+      - name: blocs
+        label: Blocs de mise en page
+        label_singular: bloc
+        widget: list
+        required: false
+        collapsed: true
+        hint: "Facultatifs, affichés après le texte, dans l'ordre de la liste (glissez-déposez pour réordonner)."
+        types:
+          - name: texte
+            label: Texte
+            summary: "Texte : {{fields.texte | truncate(60)}}"
+            fields:
+              - { name: texte, label: Texte, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list], editor_components: [encadre] }
+          - name: image_texte
+            label: Image et texte côte à côte
+            summary: "Image et texte : {{fields.alt | truncate(50)}}"
+            fields:
+              - { name: image, label: Image, widget: image }
+              - { name: alt, label: Texte alternatif, widget: string, hint: "Ce que montre l'image (obligatoire)." }
+              - { name: texte, label: Texte, widget: markdown, buttons: [bold, italic, link, heading-three, bulleted-list] }
+              - { name: position, label: Image à, widget: select, default: gauche, options: [{ label: Gauche, value: gauche }, { label: Droite, value: droite }] }
+          - name: image
+            label: Image seule
+            summary: "Image : {{fields.alt | truncate(60)}}"
+            fields:
+              - { name: image, label: Image, widget: image }
+              - { name: alt, label: Texte alternatif, widget: string, hint: "Ce que montre l'image (obligatoire)." }
+              - { name: legende, label: Légende, widget: string, required: false }
+          - name: encadre
+            label: Encadré coloré
+            summary: "Encadré {{fields.couleur}} : {{fields.texte | truncate(50)}}"
+            fields:
+              - { name: couleur, label: Couleur, widget: select, default: vert, options: [{ label: "Vert clair (à retenir)", value: vert }, { label: "Gris (aparté)", value: gris }, { label: "Noir (chiffre clé)", value: noir }] }
+              - { name: texte, label: Texte, widget: markdown, buttons: [bold, italic, link, bulleted-list] }
+          - name: chiffres
+            label: Chiffres clés
+            summary: "Chiffres clés"
+            fields:
+              - name: items
+                label: Chiffres
+                label_singular: chiffre
+                widget: list
+                max: 4
+                fields:
+                  - { name: valeur, label: "Chiffre (ex. 80 %)", widget: string }
+                  - { name: libelle, label: Ce qu'il mesure, widget: string }
+          - name: citation
+            label: Citation
+            summary: "Citation : {{fields.auteur}}"
+            fields:
+              - { name: citation, label: Citation, widget: text }
+              - { name: auteur, label: "Auteur ou autrice", widget: string, required: false }
+          - name: colonnes
+            label: Colonnes
+            summary: "Colonnes"
+            fields:
+              - name: colonnes
+                label: Colonnes
+                label_singular: colonne
+                widget: list
+                min: 2
+                max: 3
+                fields:
+                  - { name: titre, label: Titre, widget: string, required: false }
+                  - { name: texte, label: Texte, widget: markdown, buttons: [bold, italic, link, bulleted-list] }
+          - name: bouton
+            label: Bouton
+            summary: "Bouton : {{fields.libelle}}"
+            fields:
+              - { name: libelle, label: "Texte du bouton (dit où il mène)", widget: string }
+              - { name: lien, label: Adresse, widget: string, pattern: ['^(https?://|mailto:|/)', "L'adresse doit commencer par https://"] }
+              - { name: style, label: Style, widget: select, default: principal, options: [{ label: "Vert (action principale)", value: principal }, { label: "Contour (action secondaire)", value: secondaire }] }
+      - name: sources
+        label: Sources
+        label_singular: source
+        widget: list
+        required: false
+        summary: "{{fields.title}}"
+        hint: "Études, articles ou données cités, dans l'ordre où ils apparaissent."
+        fields:
+          - { name: title, label: Titre de la source, widget: string }
+          - { name: url, label: Adresse, widget: string, pattern: ['^(https?://|mailto:)', "L'adresse doit commencer par https://"] }
+      - name: publication_programmee
+        label: Publication programmée (facultatif)
+        widget: datetime
+        required: false
+        format: "YYYY-MM-DD HH:mm"
+        date_format: "DD/MM/YYYY"
+        time_format: "HH:mm"
+        hint: "Heure de Paris. Laissez vide pour une mise en ligne dès la publication. Sinon, l'article publié reste masqué jusqu'à cette date."
+
+  - name: equipe
+    label: Équipe (Qui sommes-nous)
+    editor: { preview: false }
+    files:
+      - name: equipe
+        label: Conseil d'administration et coordination
+        file: content/equipe.yml
+        media_folder: /assets/img/ca
+        public_folder: /assets/img/ca
+        fields:
+          - name: membres
+            label: Membres
+            label_singular: membre
+            widget: list
+            summary: "{{fields.nom}} ({{fields.groupe}}) — {{fields.role}}"
+            hint: "L'ordre de la liste est l'ordre d'affichage. La section « La coordination » apparaît dès qu'une personne y est rattachée."
+            fields:
+              - { name: nom, label: Prénom et nom, widget: string }
+              - { name: groupe, label: Groupe, widget: select, default: coordination, options: [{ label: "Conseil d'administration", value: ca }, { label: Coordination, value: coordination }] }
+              - { name: role, label: Rôle, widget: string, required: false, hint: "Ex. : Présidente, Coordination des groupes de travail, Pilote du GT Études…" }
+              - { name: expertise, label: Expertise, widget: text, required: false, hint: "Une ou deux phrases : métier, domaines d'expertise, ce que la personne apporte (200 caractères environ)." }
+              - { name: photo, label: Photo, widget: image, required: false, hint: "Carrée de préférence ; réduite et convertie automatiquement." }
+              - { name: linkedin, label: Profil LinkedIn, widget: string, required: false }

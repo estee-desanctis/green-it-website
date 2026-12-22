@@ -78,7 +78,7 @@ jobs:
         if: steps.besoin.outputs.publier == 'true'
         run: |
           mkdir _site
-          cp -r *.html actualites assets .htaccess _site/
+          cp -r *.html actualites assets admin .htaccess _site/
           [ -d apercu ] && cp -r apercu _site/
           mkdir _site/css && cp css/site.css _site/css/
       - uses: actions/upload-pages-artifact@v3

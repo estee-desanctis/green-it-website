@@ -251,6 +251,57 @@ def markdown(md, prefix, where, levels=None):
     return "\n".join(out)
 
 
+def first_published(path):
+    """Date à laquelle le fichier est arrivé sur main (fusion de la publication dans l'éditeur)."""
+    try:
+        out = subprocess.run(["git", "log", "--first-parent", "--diff-filter=A", "--format=%aI", "--", str(path.relative_to(root))],
+                             cwd=root, capture_output=True, text=True, check=True).stdout.strip().split("\n")
+        return date.fromisoformat(out[-1][:10]) if out and out[-1] else None
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return None
+
+
+def blocks_html(blocks, prefix, where, before=""):
+    """Blocs de mise en page de l'éditeur (Decap CMS) → HTML aux couleurs de la charte."""
+    out = []
+    for b in blocks or []:
+        if not isinstance(b, dict):
+            continue
+        t = b.get("type")
+        lvl = 3 if "<h2" in before + "".join(out) else 2   # pas de niveau de titre sauté
+        md = lambda key: markdown(str(b.get(key) or ""), prefix, where)
+        if t == "texte":
+            out.append(f'<div class="bloc bloc--texte prose">{md("texte")}</div>')
+        elif t == "image_texte" and b.get("image"):
+            side = "droite" if b.get("position") == "droite" else "gauche"
+            out.append(f'<div class="bloc bloc--imgtxt bloc--img-{side}">{figure(str(b.get("alt") or ""), str(b["image"]), None, prefix, where)}'
+                       f'<div class="prose">{md("texte")}</div></div>')
+        elif t == "image" and b.get("image"):
+            out.append(f'<div class="bloc bloc--image">{figure(str(b.get("alt") or ""), str(b["image"]), b.get("legende"), prefix, where)}</div>')
+        elif t == "encadre":
+            color = b.get("couleur") if b.get("couleur") in CALLOUTS else "vert"
+            out.append(f'<div class="bloc callout callout--{color} prose">{md("texte")}</div>')
+        elif t == "chiffres":
+            items = [i for i in (b.get("items") or []) if i and i.get("valeur")]
+            if items:
+                lis = "".join(f'<li><strong class="kpi__val">{html.escape(str(i["valeur"]))}</strong>'
+                              f'<span class="kpi__lbl">{html.escape(str(i.get("libelle") or ""))}</span></li>' for i in items)
+                out.append(f'<ul class="bloc kpis" role="list">{lis}</ul>')
+        elif t == "citation" and b.get("citation"):
+            who = f'<figcaption>{html.escape(str(b["auteur"]))}</figcaption>' if b.get("auteur") else ""
+            out.append(f'<figure class="bloc quote"><blockquote><p>{inline(str(b["citation"]).strip(), prefix)}</p></blockquote>{who}</figure>')
+        elif t == "colonnes":
+            cols = [c for c in (b.get("colonnes") or []) if c]
+            if cols:
+                inner = "".join('<div class="cols__col">' + (f'<h{lvl}>{html.escape(str(c["titre"]))}</h{lvl}>' if c.get("titre") else "")
+                                + f'<div class="prose">{markdown(str(c.get("texte") or ""), prefix, where)}</div></div>' for c in cols)
+                out.append(f'<div class="bloc cols cols--{len(cols)}">{inner}</div>')
+        elif t == "bouton" and b.get("libelle") and b.get("lien"):
+            style = "btn--green" if b.get("style") != "secondaire" else "btn--outline"
+            out.append(f'<p class="bloc"><a class="btn {style}" href="{html.escape(local_url(str(b["lien"]).strip(), prefix))}">{html.escape(str(b["libelle"]))}</a></p>')
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------- articles
 OLD_PAGES = {"": HREF["accueil"], "qui-sommes-nous": HREF["qui"], "les-groupes-de-travail": HREF["gt"],
              "manifeste-de-lassociation": HREF["manifeste"], "nos-membres": HREF["membres"],
@@ -281,12 +332,23 @@ for f in sorted((root/"content/articles").rglob("*.md")) + sorted((root/"content
     meta, body = yaml.safe_load(m.group(1)) or {}, m.group(2)
     in_published = (root/"content/articles") in f.parents
     published = (in_published and str(meta.get("statut") or "").strip().lower().startswith("publi")) or is_published(meta)
+    prog = str(meta.get("publication_programmee") or "").strip()
+    if published and prog:
+        try:
+            if datetime.strptime(prog[:16].replace("T", " "), "%Y-%m-%d %H:%M") > NOW:
+                published = False   # publié dans l'éditeur, mais programmé pour plus tard
+        except ValueError:
+            errors.append(f"{f.name} : date de publication programmée illisible « {prog} »")
     if not published and not meta.get("apercu_token"):
         continue   # brouillon sans aperçu : rien à générer
     errs = errors if published else []   # un brouillon incomplet ne bloque pas la publication du site
     slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", f.stem)
     d = meta.get("date")
     d = d if isinstance(d, date) else date.fromisoformat(str(d)[:10]) if d else None
+    if not d and prog:
+        d = date.fromisoformat(prog[:10])
+    if not d and published:
+        d = first_published(f)
     for field, label in [("title", "titre"), ("summary", "résumé")]:
         if not str(meta.get(field) or "").strip():
             errs.append(f"{f.name} : {label} manquant")
@@ -297,6 +359,9 @@ for f in sorted((root/"content/articles").rglob("*.md")) + sorted((root/"content
     for g in meta.get("gallery") or []:
         if g and g.get("src") and not str(g.get("alt") or "").strip():
             errs.append(f"{f.name} : une image complémentaire n'a pas de texte alternatif")
+    for b in meta.get("blocs") or []:
+        if isinstance(b, dict) and b.get("type") in ("image", "image_texte") and b.get("image") and not str(b.get("alt") or "").strip():
+            errs.append(f"{f.name} : une image d'un bloc n'a pas de texte alternatif")
     author, updated = git_history(f)
     a = {**meta, "file": f.name, "slug": slug, "date": d or date.today(), "body": body,
          "title": str(meta.get("title") or "(sans titre)"), "summary": str(meta.get("summary") or ""),
@@ -453,6 +518,7 @@ for a in articles + previews:
     updated = (f' <span class="article__upd">Mis à jour le <time datetime="{a["updated"].isoformat()}">{fr_date(a["updated"])}</time></span>'
                if a["updated"] else "")
     others = [o for o in articles if o is not a][:3]
+    body_html = markdown(a["body"], P, where)
     text = (tpl.replace("{{title}}", html.escape(a["title"]))
                .replace("{{description}}", html.escape(str(a["summary"]).strip()))
                .replace("{{date_iso}}", a["date"].isoformat())
@@ -460,8 +526,8 @@ for a in articles + previews:
                .replace("{{category}}", tag(a))
                .replace("{{summary}}", html.escape(str(a["summary"]).strip()))
                .replace("{{image}}", hero)
-               .replace("{{body}}", markdown(a["body"], P, where))
-               .replace("{{gallery}}", gallery)
+               .replace("{{body}}", body_html)
+               .replace("{{gallery}}", blocks_html(a.get("blocs"), P, where, body_html) + gallery)
                .replace("{{updated}}", updated)
                .replace("{{author}}", html.escape(a["author"]))
                .replace("{{sources}}", src_html)

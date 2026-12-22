@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Éditeur d'articles – Asso. GreenIT</title>
+</head>
+<body>
+<!-- Decap CMS (libre, MIT, maintenu dans l'UE), hébergé ici même : aucun service tiers n'est appelé.
+     L'éditeur ne se charge que sur cette page, jamais sur le site public. Version : voir admin/decap/VERSION. -->
+<script src="decap/decap-cms.js"></script>
+<script>
+  // Aperçu : les styles du site
+  CMS.registerPreviewStyle("../css/site.css");
+
+  // Encadré coloré dans le texte (couleurs de la charte, contrastes vérifiés)
+  CMS.registerEditorComponent({
+    id: "encadre",
+    label: "Encadré coloré",
+    fields: [
+      { name: "couleur", label: "Couleur", widget: "select", default: "vert",
+        options: [
+          { label: "Vert clair (à retenir)", value: "vert" },
+          { label: "Gris (aparté)", value: "gris" },
+          { label: "Noir (chiffre clé)", value: "noir" }
+        ] },
+      { name: "texte", label: "Texte de l'encadré", widget: "text" }
+    ],
+    pattern: /^:::\s*encadre\s*(vert|gris|noir)?\s*\n([\s\S]*?)\n:::\s*$/m,
+    fromBlock: function (m) { return { couleur: m[1] || "vert", texte: m[2] }; },
+    toBlock: function (d) { return ":::encadre " + (d.couleur || "vert") + "\n" + (d.texte || "").trim() + "\n:::"; },
+    toPreview: function (d) { return '<div class="callout callout--' + (d.couleur || "vert") + '"><p>' + (d.texte || "") + "</p></div>"; }
+  });
+</script>
+</body>
+</html>

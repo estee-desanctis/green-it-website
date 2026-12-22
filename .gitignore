@@ -9,3 +9,4 @@ __pycache__/
 /_site/
 /assets/img/*/web/
 /apercu/
+outils/oauth-decap/config.php

@@ -1,6 +1,6 @@
 # green-it : refonte du site greenit.eco
 
-Site statique, accessible et écoconçu de l'association GreenIT, conforme à la charte GreenIT (vert #009839, Red Hat Display) et aux principes Material 3. Les articles s'écrivent dans un éditeur en ligne, **Pages CMS**. Les membres y sont invités par e-mail, sans compte GitHub : voir `EDITER-UN-ARTICLE.md`.
+Site statique, accessible et écoconçu de l'association GreenIT, conforme à la charte GreenIT (vert #009839, Red Hat Display) et aux principes Material 3. Les articles s'écrivent dans **Decap CMS** (libre, maintenu dans l'UE), hébergé avec le site dans `admin/` : voir `EDITER-UN-ARTICLE.md`.
 
 | Page | Fichier généré | Source |
 |---|---|---|
@@ -24,10 +24,12 @@ Les mentions légales, le registre des donations, la déclaration environnementa
 ## Structure
 
 - `content/articles/` : un fichier Markdown par article (en-tête YAML : statut, titre, date, catégorie, résumé, image, texte alternatif, images complémentaires, sources)
-- `.pages.yml` : configuration de l'éditeur Pages CMS (champs, encadrés colorés, images, listes Brouillons et Articles publiés, boutons Publier ou programmer / Aperçu / Repasser en brouillon)
+- `admin/` : éditeur Decap CMS (`config.yml` : champs et blocs de mise en page ; `decap/` : fichiers du logiciel, version figée)
+- `outils/oauth-decap/` : relais de connexion GitHub à héberger chez Infomaniak (voir son README)
+- `.pages.yml` : ancien éditeur Pages CMS, gardé jusqu'à la mise en ligne du relais (champs, encadrés colorés, images, listes Brouillons et Articles publiés, boutons Publier ou programmer / Aperçu / Repasser en brouillon)
 - `outils/articles.py` : effets de ces boutons et publication des articles programmés (lancé par GitHub Actions)
 - `content/auteurs.yml` : nom affiché sous « Écrit par » pour chaque compte
-- `content/equipe.yml` : conseil d'administration et coordination (nom, rôle, expertise, photo, LinkedIn), modifiable dans Pages CMS > Équipe
+- `content/equipe.yml` : conseil d'administration et coordination (nom, rôle, expertise, photo, LinkedIn), modifiable dans l'éditeur > Équipe
 - `src/pages/` : contenu de chaque page (1re ligne : section, page et fichier de sortie)
 - `src/templates/article.html` : gabarit d'un article
 - `src/partials/` : en-tête et pied de page communs
@@ -44,7 +46,7 @@ L'auteur (« Écrit par ») et la date de dernière modification de chaque artic
 
 ## Publication
 
-À chaque modification de la branche `main` (y compris un article enregistré depuis Pages CMS), GitHub Actions lance `build.py` et publie le résultat :
+À chaque modification de la branche `main` (y compris un article publié depuis l'éditeur), GitHub Actions lance `build.py` et publie le résultat :
 
 - sur GitHub Pages : réglage à faire une fois dans **Settings > Pages > Source : GitHub Actions** ;
 - chez Infomaniak, si les secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (et éventuellement `FTP_DIR`) sont renseignés dans **Settings > Secrets and variables > Actions**.
@@ -67,4 +69,4 @@ Règles de la charte : `CHARTE.md`. Règles du site (contenus validés, accessib
 ## Contrôles effectués
 
 - Accessibilité : axe-core (WCAG 2.0, 2.1 et 2.2 AA) sans violation sur les 27 pages (11 pages et 16 articles) à 375, 768, 1024 et 1440 px ; navigation clavier avec focus visible ; espacement du texte (critère 1.4.12) et reflow à 320 px sans défilement horizontal.
-- Écoconception : EcoIndex A sur toutes les pages (82 à 90) ; 34 à 111 Ko transférés ; aucune ressource tierce ; 0,6 Ko de JavaScript sur le site public ; l'éditeur est un service à part (app.pagescms.org), rien n'est chargé sur le site.
+- Écoconception : EcoIndex A sur toutes les pages (82 à 90) ; 34 à 111 Ko transférés ; aucune ressource tierce ; 0,6 Ko de JavaScript sur le site public ; l'éditeur ne se charge que sur `/admin/` (1,4 Mo compressé au premier passage, puis en cache), rien n'est chargé sur le site public.
