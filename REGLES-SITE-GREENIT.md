@@ -163,10 +163,10 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
 - **Page Actualités** : la liste complète, sans pagination, avec des filtres par catégorie (dont « Sans catégorie »), par année et par ordre (plus récents d'abord par défaut). Les filtres tiennent en environ 0,7 Ko de JavaScript ; sans JavaScript, la liste reste complète.
 - **Éditeur de texte** :
   - texte riche enregistré en Markdown ;
-  - encadrés colorés insérés avec `/` (blocs `:::encadre vert|gris|noir … :::`, préservés tels quels) ;
-  - pas d'image dans le texte : les images passent par « Images complémentaires », pour que le texte alternatif soit toujours obligatoire. Les images des anciens articles restent dans le texte.
+  - encadrés colorés insérés avec le bouton + (blocs `:::encadre vert|gris|noir … :::`, préservés tels quels) ;
+  - pas d'image dans le texte : les images passent par les blocs « Image » et « Image et texte », pour que le texte alternatif soit toujours obligatoire. Les images des anciens articles restent dans le texte.
 - **Génération** : `build.py` utilise PyYAML et Pillow, plus son propre moteur Markdown (titres h2 à h4 sans saut, listes, citations, tableaux, barré, encadrés).
-  - Il bloque la publication s'il manque un titre, une date, un résumé, une catégorie ou le texte alternatif d'une image.
+  - Il bloque la publication s'il manque un titre, un résumé ou le texte alternatif d'une image (la date et la catégorie sont facultatives).
   - Il convertit les images envoyées en WebP (1000 px au plus, qualité 65) dans `assets/img/articles/web/`.
   - Il réécrit les anciennes adresses greenit.eco vers les pages du nouveau site.
 - **Auteur et dates** :
