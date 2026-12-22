@@ -109,11 +109,9 @@ Répartition visée : environ 70 % de blanc, 20 % de noir, 10 % de vert. Les val
   - la fiche « Skills IA et serveur MCP GreenIT » renvoie vers github.com/cnumr/ai-assisted-sustainable-it : skills ecodesign, ecocode et audit-ecoconception, installation `npx skills@latest add cnumr/ai-assisted-sustainable-it`, serveur MCP mcp-greenit hébergé ;
   - le fil d'Ariane est réparé.
 - **Qui sommes-nous** : les personnes sont mises en valeur (photo 112 px, rôle en étiquette, ligne d'expertise). L'équipe vient de `content/equipe.yml` (éditeur > Équipe), avec deux groupes : `ca` et `coordination`. La section « La coordination » ne s'affiche que si une personne y est rattachée. Les expertises restent à remplir par les intéressés : ne rien inventer.
-- **L'écosystème Green IT** : une frise de 2004 à 2024.
-  - 2004 : le collectif d'experts, avec GreenIT.fr.
-  - 2011 : la communauté open source CNumR, avec ses outils et son GitHub.
-  - 2014 : le Club Green IT, avec club.greenit.fr.
-  - 2024 : l'association.
+- **L'écosystème Green IT** : quatre communautés au même niveau, en blocs (grille 2 × 2), **sans frise** : elles existent toutes aujourd'hui et ont évolué en parallèle (retour de Renaud Heluin, décembre 2026). Pour chacune : icône, nom, public visé, rôle, « Depuis … » en simple mention, liens.
+  - Le collectif d'experts (depuis 2004, GreenIT.fr) ; la communauté open source CNumR (depuis 2011, outils et GitHub) ; le Club Green IT (depuis 2014, club.greenit.fr) ; l'association citoyenne (depuis 2024).
+  - Aucun vocabulaire de succession (« première brique », « structure juridique du collectif ») : aucune n'a remplacé l'autre.
   - Pas d'images-logos (texte dans l'image, poids) : des icônes à la place.
 - **Nom du CNumR** : on écrit « Collectif Conception Numérique Responsable » (nom de l'organisation GitHub).
 
